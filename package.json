@@ -1,0 +1,50 @@
+{
+  "name": "quizlab",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run test:architecture && next build --webpack",
+    "start": "next start",
+    "lint": "eslint src && npm run test:architecture",
+    "typecheck": "tsc --noEmit",
+    "test:architecture": "node tests/architecture/check.mjs",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:sync": "node --env-file=.env.local tests/storage/sync.mjs",
+    "test:e2e": "playwright test tests/e2e",
+    "test": "npm run test:architecture && vitest run tests/unit tests/integration",
+    "data:validate": "node --env-file-if-exists=.env.local scripts/sync_data.ts validate",
+    "data:sync": "node --env-file-if-exists=.env.local scripts/sync_data.ts sync",
+    "data:pull": "node --env-file-if-exists=.env.local scripts/sync_data.ts pull",
+    "data:push": "node --env-file-if-exists=.env.local scripts/sync_data.ts push",
+    "data:migrate": "node --env-file-if-exists=.env.local scripts/sync_data.ts migrate"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.92.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "prettier": "^3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "certificate": {
+    "id": "math-demo",
+    "name": "Toán cơ bản",
+    "provider": "Chứng chỉ mẫu",
+    "code": "MATH",
+    "description": "",
+    "roles": [],
+    "category": "",
+    "logo": "",
+    "language": "vi",
+    "isPublished": true
+  },
+  "questions": [
+    {
+      "id": "math-demo-001",
+      "number": 1,
+      "type": "single_choice",
+      "question": "Số nào chia hết cho 3?",
+      "keywords": [
+        {
+          "text": "chia hết cho 3",
+          "kind": "clue"
+        }
+      ],
+      "options": [
+        {
+          "id": "A",
+          "text": "10",
+          "explanation": "10 chia 3 được 3, dư 1.",
+          "keywords": [
+            {
+              "text": "10",
+              "kind": "incorrect"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "text": "12",
+          "explanation": "12 = 3 × 4 nên chia hết cho 3.",
+          "keywords": [
+            {
+              "text": "12",
+              "kind": "correct"
+            }
+          ]
+        },
+        {
+          "id": "C",
+          "text": "14",
+          "explanation": "",
+          "keywords": [
+            {
+              "text": "14",
+              "kind": "incorrect"
+            }
+          ]
+        }
+      ],
+      "correctAnswers": [
+        "B"
+      ],
+      "explanation": "Một số chia hết cho 3 khi tổng các chữ số của nó chia hết cho 3.",
+      "references": [],
+      "communityVotes": [],
+      "note": "",
+      "images": [],
+      "tags": []
+    },
+    {
+      "id": "math-demo-002",
+      "number": 2,
+      "type": "multiple_choice",
+      "question": "Chọn hai số nguyên tố.",
+      "keywords": [
+        "hai",
+        "nguyên tố"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "text": "2",
+          "explanation": "2 chỉ có hai ước dương là 1 và 2.",
+          "keywords": []
+        },
+        {
+          "id": "B",
+          "text": "4",
+          "explanation": "4 có thêm ước là 2.",
+          "keywords": []
+        },
+        {
+          "id": "C",
+          "text": "5",
+          "explanation": "5 chỉ có hai ước dương là 1 và 5.",
+          "keywords": []
+        }
+      ],
+      "correctAnswers": [
+        "A",
+        "C"
+      ],
+      "explanation": "",
+      "references": [],
+      "communityVotes": [],
+      "note": "",
+      "images": [],
+      "tags": []
+    }
+  ]
+}

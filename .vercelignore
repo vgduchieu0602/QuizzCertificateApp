@@ -1,0 +1,7 @@
+.env*
+.quizlab
+supabase/.branches
+supabase/.temp
+*.cmd
+data/certificates/
+*.md

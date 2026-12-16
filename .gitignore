@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+.vercel/
+next-env.d.ts
+.quizlab/
+supabase/.temp/
+supabase/.branches/

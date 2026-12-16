@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "certificate": {
+    "id": "CLFC02",
+    "name": "AWS Certified Cloud Practitioner CLF-C02",
+    "provider": "Amazon",
+    "code": "CLFC02",
+    "description": "",
+    "roles": [],
+    "category": "",
+    "logo": "",
+    "language": "en",
+    "isPublished": true
+  },
+  "questions": []
+}
