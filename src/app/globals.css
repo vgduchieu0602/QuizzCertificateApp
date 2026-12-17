@@ -377,6 +377,7 @@ nav .active {
   margin: 13px 0;
 }
 .pill {
+  width: fit-content;
   background: var(--paper);
   border-radius: 24px;
   padding: 7px 13px;
@@ -450,6 +451,87 @@ nav .active {
 }
 .marked {
   --accent: #df911a;
+}
+.mode.continuous {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+}
+.pagination {
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.dashboard .pagination {
+  margin-top: 24px;
+}
+.pagination select {
+  width: auto;
+  font-size: 13px;
+  padding: 8px 4px;
+}
+.pagination button {
+  padding: 8px;
+}
+.page-settings,
+.logo-picker {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 14px;
+}
+.page-settings input[type="number"] {
+  width: 80px;
+  background: var(--paper);
+  padding: 7px;
+}
+.certificate-logo {
+  object-fit: contain;
+  flex: none;
+}
+.manager .certificate-logo {
+  width: 46px;
+  height: 46px;
+}
+.logo-picker .grow {
+  min-width: 150px;
+}
+.logo-picker > svg {
+  color: var(--blue);
+  width: 36px;
+  height: 36px;
+}
+.pill .certificate-logo {
+  width: 26px;
+  height: 26px;
+}
+.history-row > .grow {
+  text-align: left;
+}
+.flag-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.flag-actions button {
+  font-size: 13px;
+  padding: 8px;
+}
+.numbers .completed {
+  color: white;
+  background: #356bcc;
+}
+.numbers .question-flag {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  width: 15px;
+  height: 15px;
+  color: #ffb51d;
+  stroke: #855300;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 1px white);
+}
+.mobile-flag {
+  display: none;
 }
 input[type="radio"],
 input[type="checkbox"] {
@@ -817,6 +899,9 @@ mark {
   }
 }
 @media (max-width: 900px) {
+  .mobile-flag {
+    display: inline-flex;
+  }
   .columns {
     grid-template-columns: 1fr;
   }
@@ -937,6 +1022,9 @@ mark {
   }
 }
 @media (max-width: 540px) {
+  .mode.continuous {
+    padding-right: 40px;
+  }
   .card {
     padding: 16px;
     border-radius: 16px;

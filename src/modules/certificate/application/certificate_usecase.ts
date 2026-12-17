@@ -10,10 +10,9 @@ export async function editCertificate(
   repo: CertificateRepository,
   actor: Actor,
   id: string,
-  version?: number,
 ) {
   requireThat(actor.admin, "Chỉ quản trị viên được xem bộ đề gốc.");
-  return repo.edition(id, version, true);
+  return repo.edition(id, undefined, true);
 }
 export async function publish(
   repo: CertificateRepository,
@@ -22,5 +21,12 @@ export async function publish(
   expected: number,
 ) {
   requireThat(actor.admin, "Chỉ quản trị viên được sửa bộ đề.");
+  if (expected && bank.isPublished === false) {
+    const current = await repo.edition(bank.id);
+    requireThat(
+      current?.isPublished === false,
+      "Không thể chuyển chứng chỉ đã phát hành về bản nháp.",
+    );
+  }
   await repo.publish(bank, expected);
 }

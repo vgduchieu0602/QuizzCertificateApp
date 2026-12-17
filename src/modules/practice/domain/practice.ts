@@ -13,6 +13,8 @@ export type Run = {
   order: number[];
   index: number;
   answers: Record<number, Answer>;
+  pending?: Record<number, string[]>;
+  flags?: number[];
   started: string;
   ended?: string;
 };
@@ -70,6 +72,9 @@ export function totals(run: Run) {
   return {
     right,
     wrong: answered.length - right,
-    skip: run.order.length - answered.length,
+    skip:
+      run.order.length -
+      answered.length -
+      Object.keys(run.pending ?? {}).length,
   };
 }

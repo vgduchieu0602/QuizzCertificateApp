@@ -17,7 +17,12 @@ import { Login, Brand } from "./authentication/login";
 import { auth } from "../infrastructure/supabase/browser_client";
 import { message, request } from "./client";
 import type { Actor, Course } from "../modules/domain";
-type State = { actor: Actor; courses: Course[]; refresh: () => Promise<void> };
+type State = {
+  actor: Actor;
+  courses: Course[];
+  pageSize: number;
+  refresh: () => Promise<void>;
+};
 const Context = createContext<State | null>(null);
 export function useWorkspace() {
   return useContext(Context)!;
@@ -33,6 +38,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     router = useRouter();
   const [actor, profile] = useState<Actor>(),
     [courses, list] = useState<Course[]>([]),
+    [pageSize, setPageSize] = useState(20),
     [user, login] = useState<string | null>(),
     [error, fail] = useState(""),
     [menu, toggle] = useState(false),
@@ -67,6 +73,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     const data = await request({ op: "list" });
     if (data.actor?.id === user) {
       profile(data.actor);
+      setPageSize(data.pageSize!);
       list(data.courses ?? []);
     }
   }
@@ -89,6 +96,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           if (alive && data.actor?.id === user) {
             fail("");
             profile(data.actor);
+            setPageSize(data.pageSize!);
             list(data.courses ?? []);
           }
         })
@@ -130,7 +138,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       </main>
     );
   return (
-    <Context.Provider value={{ actor, courses, refresh }}>
+    <Context.Provider value={{ actor, courses, pageSize, refresh }}>
       <header>
         <div className="wrap line">
           <Link href="/dashboard">

@@ -11,9 +11,9 @@ Tệp được lưu vào Storage của dự án đang kết nối. Về Chứng 
 ## Tôi muốn tạo chứng chỉ khác
 
 1. **Quản trị → Tạo chứng chỉ**. Điền tên, mã định danh duy nhất, mã hiển thị, nhà cung cấp, danh mục và vai trò cách nhau bằng dấu phẩy. Có thể chọn ảnh PNG, JPEG hoặc WebP tối đa 100 KB. Nhấn **Tạo chứng chỉ**. Bộ đề trống chỉ hiện trong quản trị.
-2. Muốn soạn thử trước, bấm **Chuyển về bản nháp** rồi **Tải JSON mẫu**. Mẫu mang sẵn thông tin chứng chỉ. Thay câu ví dụ bằng đề thật. Đặt mã câu riêng cho từng câu theo [05](05-json.md). Hoặc dùng **Thêm câu** để nhập thủ công.
+2. Bấm **Tải JSON mẫu**. Mẫu mang sẵn thông tin chứng chỉ. Thay câu ví dụ bằng đề thật. Đặt mã câu riêng cho từng câu theo [05](05-json.md). Hoặc dùng **Thêm câu** để nhập thủ công.
 3. Mở chứng chỉ → **Nhập JSON** → chọn tệp. Đối chiếu mã, tên, trạng thái phát hành, số câu, số câu có từ khóa. Mở dòng câu hỏi để xem chi tiết. Bấm **Hủy** nếu sai.
-4. **Xác nhận nhập** thay **toàn bộ** danh sách câu và cả thông tin chứng chỉ bằng nội dung tệp. Nếu `isPublished` là true, đề có câu sẽ hiện ngay cho học viên. Để giữ nháp, để false trong tệp rồi bấm **Phát hành** khi sẵn sàng.
+4. **Xác nhận nhập** thay **toàn bộ** danh sách câu và thông tin chứng chỉ bằng nội dung tệp. Nếu logo trong tệp trống, giao diện giữ ảnh hiện tại. Chứng chỉ đã phát hành phải giữ `isPublished: true`. Với bộ đề mới nhập dưới dạng nháp, bạn có thể bấm **Phát hành** khi sẵn sàng.
 5. Mở cửa sổ riêng bằng tài khoản học viên và bắt đầu một phiên mới. Kiểm tra thẻ, bộ lọc, số câu, lời giải và từ khóa sau khi chấm.
 
 ![Tạo chứng chỉ](images/create.png)
@@ -23,10 +23,14 @@ Tệp được lưu vào Storage của dự án đang kết nối. Về Chứng 
 Mở **Quản trị → chọn chứng chỉ → Xuất bộ đề** trước để có bản sao. **Tải JSON mẫu** chỉ cho ví dụ, không phải bản sao đề.
 
 - Gõ số câu hoặc một phần nội dung, bấm biểu tượng bút. Tích tất cả lựa chọn đúng. Điền lý do cho từng lựa chọn và giải thích chung. Nhấn **Lưu câu hỏi**. Nếu từ khóa cũ không còn khớp, bạn sẽ được hỏi trước khi bỏ chúng.
-- Bấm thùng rác ở câu cần xóa, đọc lại số câu rồi xác nhận. Phiên mới sẽ bỏ câu này. Để tạm ẩn cả khóa, chuyển về bản nháp.
-- Để sửa vai trò, tên, logo hoặc các từ khóa, xuất bộ đề hiện tại, sửa JSON rồi nhập lại trong cùng chứng chỉ. Giữ nguyên mã chứng chỉ và mã các câu cũ.
-- Để quay lại bản cũ, chọn **Khôi phục từ phiên bản**, xem trước và xác nhận. Hệ thống tạo một phiên bản mới chứa nội dung đã chọn. Kiểm tra cả trạng thái nháp hoặc phát hành sau khi khôi phục.
+- Bấm thùng rác ở câu cần xóa, đọc lại số câu rồi xác nhận. Phiên mới sẽ bỏ câu này.
+- Để sửa vai trò, tên hoặc các từ khóa, xuất bộ đề hiện tại, sửa JSON rồi nhập lại trong cùng chứng chỉ. Giữ nguyên mã chứng chỉ và mã các câu cũ.
+- Ở mục **Ảnh chứng chỉ**, chọn hoặc đổi ảnh, kiểm tra hình xem trước rồi bấm **Lưu ảnh**. Để bỏ ảnh, chọn **Gỡ ảnh** rồi lưu.
 
 ![Quản lý bộ đề thử nghiệm](images/manage.png)
 
 Nếu thấy thông báo có thay đổi từ nơi khác, giữ bản sửa của bạn riêng, tải lại trang và xuất bản mới nhất để đối chiếu trước khi thử lại.
+
+## Phân trang
+
+Trong **Quản trị → Quản lý chứng chỉ**, nhập **Số mục mỗi trang** từ 1 đến 100 rồi bấm **Lưu phân trang**. Mặc định là 20. Cài đặt dùng chung cho danh mục chứng chỉ, thành viên, câu hỏi, xem trước JSON, điều hướng trong bài, kết quả, Sổ tay và Lịch sử. Phân trang không thay đổi số câu trong bài.

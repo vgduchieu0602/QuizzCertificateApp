@@ -22,7 +22,7 @@ NEXT_PUBLIC_GOOGLE_LOGIN=false
 ## Kiểm tra trước khi mời người dùng
 
 - [ ] Tài khoản admin vào được Quản trị. Học viên không thấy nút đó. Email chưa được cấp quyền bị từ chối.
-- [ ] Sau đăng nhập hiện Dashboard, chỉ thấy khóa có câu hỏi và đã phát hành. Chọn khóa mới thấy 6 chế độ.
+- [ ] Sau đăng nhập hiện Dashboard, chỉ thấy khóa có câu hỏi và đã phát hành. Chọn khóa mới thấy 7 chế độ.
 - [ ] Làm một câu, đánh dấu và ghi chú. Tải lại, đăng xuất và đăng nhập lại vẫn còn. Tài khoản thứ hai không thấy ghi chú của tài khoản đầu.
 - [ ] Thử thay lời giải trên bộ nháp riêng. Xác nhận phiên mới dùng bản mới, phiên cũ giữ bản cũ.
 - [ ] Kiểm tra cả máy tính và điện thoại của công ty, thử Google nếu có bật.

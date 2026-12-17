@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
   existsSync,
@@ -36,8 +36,27 @@ doc.certificate.id = id;
 doc.certificate.isPublished = false;
 const save = () => writeFileSync(path, JSON.stringify(doc));
 try {
+  const invalidPath = dir + "/000-invalid.json";
+  writeFileSync(invalidPath, '{"schemaVersion":');
   save();
-  sync();
+  const startup = spawnSync(
+    process.execPath,
+    [resolve("scripts/sync_data.ts"), "sync", "--startup"],
+    { cwd, encoding: "utf8" },
+  );
+  assert.equal(startup.status, 0, startup.stderr);
+  assert.match(startup.stderr, /000-invalid\.json/);
+  assert.equal(readFileSync(invalidPath, "utf8"), '{"schemaVersion":');
+  assert.equal((await repo.edition(id))?.questions.length, 2);
+  assert.throws(
+    () =>
+      execFileSync(
+        process.execPath,
+        [resolve("scripts/sync_data.ts"), "validate", "000-invalid"],
+        { cwd, stdio: "pipe" },
+      ),
+    /000-invalid\.json/,
+  );
   doc.questions.reverse();
   doc.questions[1].options[0].explanation = "Sửa trên máy";
   save();
@@ -77,7 +96,7 @@ try {
       .delete()
       .like("target", id + "/%");
   }
-  unlinkSync(path);
+  for (const file of readdirSync(dir)) unlinkSync(dir + "/" + file);
   rmdirSync(dir);
   rmdirSync(cwd + "/data");
   if (existsSync(cwd + "/.quizlab")) {

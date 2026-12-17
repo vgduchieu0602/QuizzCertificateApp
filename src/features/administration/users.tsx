@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Member } from "../../modules/domain";
 import { request, message } from "../client";
 import { useWorkspace } from "../workspace";
+import { usePagination } from "../pagination";
 export function Users() {
   const { actor } = useWorkspace(),
     [items, list] = useState<Member[]>([]),
@@ -22,8 +23,9 @@ export function Users() {
   useEffect(() => {
     void update();
   }, []);
+  const page = usePagination(items);
   return (
-    <section className="card stack">
+    <section className="card stack" data-paged>
       <Link href="/admin">← Quản lý chứng chỉ</Link>
       <h1>Thành viên</h1>
       <p>
@@ -47,7 +49,7 @@ export function Users() {
         <button className="primary">Thêm học viên</button>
       </form>
       {error && <p className="negative">{error}</p>}
-      {items.map((m) => (
+      {page.rows.map((m) => (
         <div className="tile line wrap" key={m.email}>
           <b className="grow">{m.email}</b>
           <button
@@ -70,6 +72,7 @@ export function Users() {
           </button>
         </div>
       ))}
+      {page.controls}
     </section>
   );
 }

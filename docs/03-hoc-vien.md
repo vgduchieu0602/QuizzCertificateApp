@@ -16,16 +16,29 @@
 | Câu chưa từng xác nhận | Chưa làm |
 | Câu có kết quả gần nhất là sai | Đã làm sai |
 | Những câu đã lưu để ôn | Đã đánh dấu |
+| Làm liên tục cả bộ đề, chấm điểm khi nộp | Làm một mạch |
 
 Nếu chưa có câu trong nhóm thì nút bắt đầu sẽ tạm khóa. Làm đúng lại một câu sẽ đưa câu đó ra khỏi nhóm sai. Tiến độ tính theo số câu khác nhau đã xác nhận.
+
+## Làm một mạch
+
+- **Xác nhận** lưu lựa chọn, tô xanh số câu và chuyển sang câu tiếp theo. Ở câu cuối, bạn có thể xem lại trước khi nộp. Chọn số câu để quay lại, đổi đáp án và bấm **Xác nhận** lần nữa để lưu.
+- Bấm **Cắm cờ** bên phải hoặc biểu tượng cờ trên điện thoại. Chọn **Xem cờ** để lọc và bấm số câu cần kiểm tra. Cờ thuộc riêng từng phiên, tách biệt với dấu trang trong Sổ tay.
+- **Nộp bài** chấm các câu đã xác nhận và cập nhật tiến độ. Bạn cũng có thể xem cờ ở màn hình kết quả. Nếu bắt đầu phiên mới cùng chứng chỉ, ứng dụng sẽ hỏi trước khi nộp phiên đang làm.
+
+![Câu đã xác nhận và cắm cờ trên danh sách bên phải](images/continuous.png)
 
 ## Trong bài
 
 - **Tô sáng** → kéo chọn một đoạn trong câu hỏi hoặc trong một phương án → thả chuột. Lặp lại để tô tiếp, bấm **Xong** để chọn đáp án. Trong lúc bật bút, chạm nét đã tô để xóa hoặc dùng nút hoàn tác. Nét tô thuộc tài khoản của bạn.
 - **Ghi chú** → viết → **Lưu ghi chú**. Mở lại, xóa hết chữ và bấm **Xóa ghi chú** để bỏ. Bấm hình dấu trang để thêm hoặc bỏ đánh dấu.
-- Chọn đủ số phương án mà đề yêu cầu rồi bấm **Xác nhận**. Khi đó mới có kết quả, lời giải từng lựa chọn và từ khóa do người soạn cung cấp. Câu chưa có lời giải vẫn chấm được. Bỏ qua không tính là đã làm.
+- Chọn đủ số phương án mà đề yêu cầu rồi bấm **Xác nhận**. Ngoài chế độ Làm một mạch, bạn sẽ thấy ngay kết quả, lời giải và từ khóa do người soạn cung cấp. Bỏ qua không tính là đã làm.
 - **Sổ tay** tìm lại ghi chú, câu đã đánh dấu và đoạn đã tô. **Lịch sử** cho phép xem lại bài đã kết thúc hoặc tiếp tục phiên dở. Dùng danh sách thả xuống để đổi chứng chỉ. Tránh sửa cùng phiên trong hai tab.
 - Nhấn biểu tượng mặt trăng hoặc mặt trời để đổi giao diện. Trình duyệt nhớ lựa chọn này.
+
+## Xóa lịch sử
+
+Trong **Lịch sử**, chọn chứng chỉ. Bấm thùng rác để xóa một phiên hoặc **Xóa lịch sử chứng chỉ này** để xóa tất cả các phiên, kể cả phiên đang làm. Sau khi xác nhận, thao tác không thể hoàn tác. Tiến độ được tính lại từ các phiên còn lại. Ghi chú, dấu trang và nét tô vẫn có trong Sổ tay. Nút **Xem câu** chỉ hiện nếu còn phiên chứa câu đó.
 
 ![Làm bài và xem kết quả sau khi xác nhận](images/practice.png)
 

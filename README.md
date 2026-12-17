@@ -4,7 +4,7 @@
 
 ![Danh sách chứng chỉ của học viên](docs/images/dashboard.png)
 
-**Đăng nhập → Chọn chứng chỉ → Chọn một trong sáu chế độ → Làm bài → Xác nhận → Đọc lời giải.** Dashboard chỉ hiện chứng chỉ đã phát hành và có câu hỏi. Một khóa ACE vẫn có trang chọn khóa riêng.
+**Đăng nhập → Chọn chứng chỉ → Chọn một trong bảy chế độ → Làm bài → Xác nhận.** Với **Làm một mạch**, bạn có thể cắm cờ và xem lại trước khi nộp. Các chế độ khác hiện lời giải ngay sau khi xác nhận. Dashboard chỉ hiện chứng chỉ đã phát hành và có câu hỏi.
 
 ## Tôi muốn làm gì?
 
@@ -13,7 +13,7 @@
 | Chạy hoặc tắt ứng dụng trên máy Windows | [01 · Chạy thử](docs/01-chay-thu.md) |
 | Tạo Supabase riêng cho công ty, cấp quyền đăng nhập | [02 · Supabase và tài khoản](docs/02-supabase.md) |
 | Học, tô sáng, lưu ghi chú và ôn lại câu sai | [03 · Dành cho học viên](docs/03-hoc-vien.md) |
-| Tạo chứng chỉ, nhập, sửa, xóa, khôi phục | [04 · Quản trị bộ đề](docs/04-quan-tri.md) |
+| Quản lý chứng chỉ, ảnh, câu hỏi và phân trang | [04 · Quản trị bộ đề](docs/04-quan-tri.md) |
 | Sửa ace.json, thêm từ khóa và giải thích sai | [05 · Cách điền JSON](docs/05-json.md) |
 | Biết dữ liệu nằm ở đâu, đồng bộ và sao lưu | [06 · Dữ liệu và bảo trì](docs/06-du-lieu.md) |
 | Đưa ứng dụng lên Vercel cho công ty | [07 · Vercel](docs/07-vercel.md) |

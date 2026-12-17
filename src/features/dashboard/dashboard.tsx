@@ -4,13 +4,14 @@ import Link from "next/link";
 import {
   Search,
   ArrowRight,
-  GraduationCap,
   BriefcaseBusiness,
   Building2,
   X,
   BookOpenText,
 } from "lucide-react";
 import { Button, buttonVariants } from "../../components/ui/button";
+import { CertificateLogo } from "../certificate/logo";
+import { usePagination } from "../pagination";
 import { useWorkspace } from "../workspace";
 function normalized(value: string) {
   return value
@@ -33,6 +34,7 @@ export function Dashboard() {
         [c.title, c.code, c.provider, c.category, ...(c.roles ?? [])].join(" "),
       ).includes(normalized(query.trim())),
   );
+  const page = usePagination(visible, JSON.stringify([query, role, provider]));
   function filters(
     label: string,
     values: string[],
@@ -62,7 +64,7 @@ export function Dashboard() {
     );
   }
   return (
-    <div className="dashboard">
+    <div className="dashboard" data-paged>
       <h1>Tìm bộ đề cho chứng chỉ của bạn</h1>
       <div className="line spread wrap heading">
         <div>
@@ -97,32 +99,14 @@ export function Dashboard() {
         select,
       )}
       <div className="catalog-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {visible.map((c) => {
+        {page.rows.map((c) => {
           const done = c.ids.filter(
             (n) => c.study.last[n] !== undefined,
           ).length;
           return (
             <article key={c.id} className="card flex flex-col">
               <div className="line course-title">
-                {c.logo &&
-                (/^[\w.-]+$/.test(c.logo) ||
-                  /^data:image\/(?:png|jpeg|webp);base64,[\w+/=]+$/.test(
-                    c.logo,
-                  )) ? (
-                  <img
-                    width={62}
-                    height={68}
-                    src={
-                      c.logo.startsWith("data:")
-                        ? c.logo
-                        : "/images/certificates/" + c.logo
-                    }
-                    alt=""
-                    onError={(e) => (e.currentTarget.hidden = true)}
-                  />
-                ) : (
-                  <GraduationCap />
-                )}
+                <CertificateLogo logo={c.logo} />
                 <div>
                   <small>
                     {[c.provider, c.code].filter(Boolean).join(" · ")}
@@ -149,6 +133,7 @@ export function Dashboard() {
           );
         })}
       </div>
+      {page.controls}
       {!visible.length && (
         <section className="card empty stack">
           <h2>

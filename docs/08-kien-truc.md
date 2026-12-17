@@ -4,7 +4,7 @@
 
 ## Theo dấu một thao tác
 
-Học viên bấm Xác nhận. Giao diện gửi mã phiên, vị trí câu và các lựa chọn tới Next.js. Máy chủ kiểm tra danh tính, quyền, chủ phiên và phiên bản. Phần nghiệp vụ chấm theo bản đề gắn với phiên. Kết quả và tiến độ được lưu cùng nhau. Khi lưu thành công, API trả lời giải và từ khóa để giao diện hiển thị.
+Học viên bấm Xác nhận. Giao diện gửi mã phiên, vị trí câu và các lựa chọn tới Next.js. Máy chủ kiểm tra danh tính, quyền, chủ phiên và phiên bản. Phần nghiệp vụ chấm theo bản đề gắn với phiên. Kết quả và tiến độ được lưu cùng nhau. Trong chế độ Làm một mạch, máy chủ lưu lựa chọn chưa chấm và cờ bằng quiz_save_runs, chỉ chấm theo phiên bản gốc khi nộp. API trả lời giải và từ khóa sau khi chấm. quiz_delete_history kiểm tra chủ sở hữu cùng số phiên bản dữ liệu, xóa phiên và tính lại tiến độ trong một giao dịch.
 
 ```text
 src/app/                       URL trang và API của Next.js
@@ -52,7 +52,7 @@ src/modules/user/
 |---|---|
 | Màu sáng, tối, bố cục | src/app/globals.css và src/styles/dashboard.css |
 | Thẻ chứng chỉ, tìm kiếm, bộ lọc | src/features/dashboard/dashboard.tsx |
-| Sáu chế độ, điều kiện lọc | src/modules/practice/domain/practice_mode.ts và practice.ts |
+| Bảy chế độ, điều kiện lọc | src/modules/practice/domain/practice_mode.ts và practice.ts |
 | Màu từ khóa và nội dung sau chấm | src/modules/question/domain/question.ts và src/features/practice/practice.tsx |
 | Định dạng JSON | src/contracts/document.ts, src/contracts/input.ts, data/schemas và data/templates |
 | Lưu phiên bản, giữ id khi đảo thứ tự | src/modules/certificate/adapters/certificate_repository.ts |
@@ -76,7 +76,7 @@ npm.cmd run typecheck
 - `npm.cmd run test:architecture` kiểm tra các import bằng TypeScript trong src, scripts và tests. Lint và build đều gọi bước này.
 - `npm.cmd test` chạy kiểm tra kiến trúc, unit và integration. Bộ kiểm thử hiện đối chiếu dữ liệu gốc ACE gồm 387 câu và 1.558 phương án. Nếu thay bộ dữ liệu chuẩn, cập nhật kỳ vọng kiểm thử có chủ đích. Bài kiểm thử tích hợp dùng kho dữ liệu thay thế.
 - Để thử trên Supabase thật **cục bộ**, mở Start-MVP, sau khi Ready nhấn Ctrl+C để tắt Next dev và đồng bộ, giữ Docker hoạt động. Dùng đúng `.env.local` cục bộ. Chạy `npm.cmd run test:sync` kiểm tra tệp ↔ Storage, đảo thứ tự và xung đột.
-- Để kiểm tra trên Chrome, build bằng cấu hình cục bộ, chạy `npm.cmd run start -- --hostname 127.0.0.1 --port 3133`. Mở cửa sổ thứ hai ở cùng thư mục, chạy `npm.cmd run test:e2e`. Cần Chrome, dữ liệu ACE ban đầu và cổng 3133. Kịch bản tự tạo tài khoản, bộ đề thử và dọn dữ liệu thử khi kết thúc. Ảnh chụp lưu cục bộ trong .quizlab. Không chạy đồng bộ song song với thử nghiệm này.
+- Để kiểm tra trên Chrome, build bằng cấu hình cục bộ, chạy `npm.cmd run test:e2e`. Playwright tự mở máy chủ ở cổng 3133 nếu cần. Cần Chrome, dữ liệu ACE ban đầu và cổng 3133. Kịch bản tự tạo tài khoản, bộ đề thử, đổi tạm cỡ trang và dọn dữ liệu thử, trả cỡ trang về giá trị ban đầu khi kết thúc. Ảnh chụp lưu cục bộ trong .quizlab. Không chạy đồng bộ song song với thử nghiệm này.
 - Kết thúc bằng Ctrl+C rồi Stop-MVP. Hai bài kiểm thử có ghi vào Supabase chỉ chấp nhận URL cục bộ.
 
-Khi số lượng phiên học tăng nhiều, cần đo thời gian tải danh mục và kích thước phản hồi vì bản MVP hiện lấy lịch sử của người đang đăng nhập cùng danh sách khóa. Khi cần, tách API lịch sử theo trang và tải sổ tay theo chứng chỉ.
+Giao diện phân trang sau khi lọc, theo cỡ trang từ quiz_settings. Khi số lượng phiên học tăng nhiều, cần đo thời gian tải danh mục và kích thước phản hồi vì bản MVP hiện lấy lịch sử của người đang đăng nhập cùng danh sách khóa. Khi cần, tách API lịch sử theo trang và tải sổ tay theo chứng chỉ.

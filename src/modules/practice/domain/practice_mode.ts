@@ -5,6 +5,7 @@ export const modes = {
   todo: "Chưa làm",
   wrong: "Đã làm sai",
   marked: "Đã đánh dấu",
+  continuous: "Làm một mạch",
 };
 export type Mode = keyof typeof modes;
 export type Settings = {

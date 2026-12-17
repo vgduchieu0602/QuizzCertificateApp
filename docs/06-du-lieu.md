@@ -15,8 +15,8 @@ Start-MVP chạy đồng bộ lúc khởi động và kiểm tra lại khoảng 
 
 - Sửa [ace.json](../data/certificates/ace.json) hoặc chép một tệp đúng định dạng vào `data/certificates`. Sau khi lưu, kiểm tra cửa sổ lệnh có dòng tên tệp → Storage. Khi thêm bộ mới, bắt đầu với `isPublished: false` nếu chưa sẵn sàng cho học viên.
 - Nếu tạo hay sửa ở Quản trị, đợi dòng Storage → tên tệp rồi mở lại tệp. Nếu trình soạn thảo hỏi có tải lại bản vừa thay đổi, lưu riêng phần đang viết trước.
-- Xóa file trên máy không xóa khóa trên máy chủ. Đồng bộ sẽ tải lại. Muốn ẩn khóa, chọn **Chuyển về bản nháp**. Bộ CLFC02 cũ chưa có câu nên hiện trong Quản trị, chưa hiện cho học viên.
-- Nếu JSON sai, xem dòng lỗi trong cửa sổ đang chạy. Phiên bản đã phát hành vẫn được giữ. Sửa lỗi để quá trình đồng bộ tiếp tục. Không xóa `.quizlab/sync-…` vì tệp này ghi dấu lần đồng bộ gần nhất cho từng môi trường.
+- Xóa file trên máy không xóa khóa trên máy chủ. Đồng bộ sẽ tải lại.
+- Khi một file JSON sai hoặc có xung đột, Start-MVP báo đường dẫn và lý do, bỏ qua file đó và tiếp tục đồng bộ các file khác. Phiên bản đã lưu trong Supabase vẫn dùng được. Sửa file rồi lưu để đồng bộ tự thử lại. `npm.cmd run data:validate -- CLFC02` kiểm tra riêng định dạng và tên file. Giữ `.quizlab/sync-…` vì tệp này ghi dấu lần đồng bộ gần nhất cho từng môi trường.
 
 ## Hai nơi cùng sửa
 
@@ -48,7 +48,8 @@ Với người bảo trì dùng dòng lệnh, dùng thư mục riêng và cấu 
 
 ## Sao lưu, nâng cấp, xử lý sự cố
 
-- Trước khi sửa hàng loạt, xuất từng bộ và lưu ngoài thư mục đồng bộ, kèm ngày và số phiên bản. Khi cần đưa một bộ đề về bản cũ, xem [04](04-quan-tri.md). Việc đó không quay ngược lịch sử học.
+- Nếu Cloud đã có 00300, áp dụng [00400](../supabase/migrations/20261216000400_practice_and_pagination.sql) trước khi triển khai mã mới. Migration này bổ sung cờ và lựa chọn chờ chấm trong `practice_sessions`, bảng `quiz_settings` và các hàm lưu bài, xóa lịch sử.
+- Trước khi sửa hàng loạt, xuất từng bộ và lưu ngoài thư mục đồng bộ, kèm ngày và số phiên bản.
 - Để phục hồi toàn hệ thống cần sao lưu cơ sở dữ liệu gồm cả thông tin người dùng theo quy trình của công ty **và** sao chép riêng tệp của Storage, giữ nguyên đường dẫn. Thử phục hồi ở môi trường riêng trước, kiểm tra mở được một phiên cũ. Xem [phạm vi sao lưu cơ sở dữ liệu Supabase](https://supabase.com/docs/guides/platform/backups).
-- Nếu trước đây đã chạy bản có `quiz_members`, `quiz_editions`, `quiz_studies` trên Cloud, sao lưu, dừng ghi bản cũ và kiểm tra đúng lược đồ. Chỉ chạy các tệp còn thiếu trong [02](02-supabase.md), theo thứ tự 00200 rồi 00300. Trước khi tạo đề mới, chạy `npm.cmd run data:migrate -- --cloud --confirm` từ thư mục đã cấu hình đúng Cloud để chuyển các bản đề cũ sang Storage. So sánh số câu, lịch sử, ghi chú và các phiên bản trước khi mở cho công ty. Không chạy lại SQL đã áp dụng hoặc tự xóa bảng cũ.
+- Nếu trước đây đã chạy bản có `quiz_members`, `quiz_editions`, `quiz_studies` trên Cloud, sao lưu, dừng ghi bản cũ và kiểm tra đúng lược đồ. Chỉ chạy các tệp còn thiếu trong [02](02-supabase.md), theo thứ tự 00200, 00300 rồi 00400. Trước khi tạo đề mới, chạy `npm.cmd run data:migrate -- --cloud --confirm` từ thư mục đã cấu hình đúng Cloud để chuyển các bản đề cũ sang Storage. So sánh số câu, lịch sử, ghi chú và các phiên bản trước khi mở cho công ty. Không chạy lại SQL đã áp dụng hoặc tự xóa bảng cũ.
 - Máy phát triển được nâng cấp bằng Start-MVP. Riêng lần chuyển đổi trên máy dự án này đã giữ bản sao mã nguồn và dữ liệu cũ ở `.quizlab/pre-v2.zip` và `.quizlab/pre-v2.sql`. Bảo vệ chúng như dữ liệu nội bộ. Đây không phải bản sao lưu đầy đủ Supabase Cloud.

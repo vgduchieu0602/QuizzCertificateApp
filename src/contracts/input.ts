@@ -48,7 +48,7 @@ const question = z
     function error(message: string) {
       ctx.addIssue({
         code: "custom",
-        message: "Câu #" + q.n + " · " + message,
+        message: "Câu #" + (q.number ?? q.n) + " · " + message,
       });
     }
     const keys = new Set(q.options.map((o) => o.k));
@@ -62,8 +62,12 @@ const question = z
       ...q.options,
     ]) {
       for (const word of part.keywords ?? [])
-        if (!keywordRanges(part.text, [word]).length)
-          error(part.k + " có từ khóa không khớp nội dung.");
+        if (!keywordRanges(part.text, [word]).length) {
+          const keyword = typeof word === "string" ? word : word.text;
+          error(
+            `${part.k} có từ khóa không khớp nội dung: ${JSON.stringify(keyword)}.`,
+          );
+        }
     }
   });
 export const bankSchema = z
@@ -119,12 +123,19 @@ export const command = z.discriminatedUnion("op", [
       admin: z.boolean(),
     }),
   }),
-  z.object({ op: z.literal("admin"), id, version: pos.optional() }),
+  z.strictObject({ op: z.literal("admin"), id }),
+  z.object({ op: z.literal("pageSize"), pageSize: pos.max(100) }),
   z.object({ op: z.literal("publish"), bank: bankSchema, version: idx }),
   z.object({ op: z.literal("start"), ...write, settings }),
   z.object({ op: z.literal("show"), ...run }),
   z.object({ op: z.literal("move"), ...run, revision: idx }),
   z.object({ op: z.literal("finish"), ...run, revision: idx }),
+  z.object({ op: z.literal("flag"), ...run, revision: idx }),
+  z.object({
+    op: z.literal("deleteHistory"),
+    ...write,
+    runId: run.runId.nullable(),
+  }),
   z.object({
     op: z.literal("answer"),
     ...run,

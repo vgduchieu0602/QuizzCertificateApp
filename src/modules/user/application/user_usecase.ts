@@ -1,6 +1,18 @@
 import type { Identity, Actor, Member } from "../../domain.ts";
 import type { UserRepository } from "../ports/user_repository.ts";
 import { requireThat } from "../../shared/domain/error.ts";
+export async function setPageSize(
+  repo: UserRepository,
+  actor: Actor,
+  size: number,
+) {
+  requireThat(actor.admin, "Chỉ quản trị viên được thay đổi phân trang.");
+  requireThat(
+    Number.isInteger(size) && size >= 1 && size <= 100,
+    "Mỗi trang hiển thị từ 1 đến 100 mục.",
+  );
+  await repo.setPageSize(size);
+}
 export async function getProfile(
   repo: UserRepository,
   identity: Identity,

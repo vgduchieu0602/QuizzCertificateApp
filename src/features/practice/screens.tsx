@@ -106,7 +106,7 @@ export function Library() {
         ))}
       </select>
       <Records
-        key={c.id}
+        key={path + c.id}
         course={c}
         notebook={path === "/notebook"}
         resume={(r, i) => open(c, r, i)}
@@ -128,6 +128,7 @@ function Active({ course, sessionId }: { course: Course; sessionId: string }) {
   const router = useRouter(),
     results = usePathname().endsWith("/result");
   const [state, set] = useState<{ study: Study; v: View }>(),
+    [onlyFlags, filterFlags] = useState(false),
     [error, fail] = useState(""),
     [busy, lock] = useState(false);
   const running = useRef(false);
@@ -160,17 +161,26 @@ function Active({ course, sessionId }: { course: Course; sessionId: string }) {
     fail("");
     try {
       const { study, question } = await request(command);
+      const answered =
+        command.op === "answer"
+          ? study?.runs.find((r) => r.id === runId)
+          : undefined;
       set((prev) => ({
         study: study!,
         v:
           question && "index" in command
-            ? { runId, index: command.index, question }
+            ? { runId, index: answered?.index ?? command.index, question }
             : prev!.v,
       }));
       if (command.op === "finish")
         router.push("/practice/" + runId + "/result");
-      if (command.op === "move" || command.op === "show") window.scrollTo(0, 0);
-      if (command.op === "answer")
+      if (
+        command.op === "move" ||
+        command.op === "show" ||
+        answered?.mode === "continuous"
+      )
+        window.scrollTo(0, 0);
+      if (answered && answered.mode !== "continuous")
         requestAnimationFrame(() =>
           document
             .querySelector(".verdict")
@@ -205,6 +215,9 @@ function Active({ course, sessionId }: { course: Course; sessionId: string }) {
         run={run}
         v={{ ...v, results: results && !!run.ended }}
         busy={busy}
+        onlyFlags={onlyFlags}
+        filterFlags={filterFlags}
+        flag={() => act({ op: "flag", ...cursor })}
         back={() => router.push("/certificates/" + id)}
         go={(index) => {
           if (results) router.push("/practice/" + runId + "?index=" + index);
@@ -216,11 +229,24 @@ function Active({ course, sessionId }: { course: Course; sessionId: string }) {
             );
         }}
         answer={(sel) => act({ op: "answer", ...cursor, sel })}
-        finish={() => {
+        finish={(hasUnsavedSelection) => {
           if (run.ended) router.push("/practice/" + runId + "/result");
           else if (
-            Object.keys(run.answers).length === run.order.length ||
-            confirm("Kết thúc phiên? Các câu chưa làm được tính là bỏ qua.")
+            run.mode === "continuous"
+              ? confirm(
+                  (hasUnsavedSelection
+                    ? "Thay đổi chưa xác nhận ở câu này sẽ không được lưu.\n"
+                    : "") +
+                    "Nộp bài? Đã xác nhận " +
+                    Object.keys(run.pending ?? {}).length +
+                    "/" +
+                    run.order.length +
+                    " câu · " +
+                    (run.flags?.length ?? 0) +
+                    " câu cắm cờ. Câu chưa xác nhận sẽ được tính là bỏ qua.",
+                )
+              : Object.keys(run.answers).length === run.order.length ||
+                confirm("Kết thúc phiên? Các câu chưa làm được tính là bỏ qua.")
           )
             void act({ op: "finish", ...cursor });
         }}

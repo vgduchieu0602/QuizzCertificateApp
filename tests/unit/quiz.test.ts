@@ -34,7 +34,7 @@ test("ACE imports without losing any question or option content", () => {
   assert.equal(ace.questions.flatMap((q) => q.options).length, 1558);
   assert.deepEqual(documentOf(ace), original);
 });
-test("The six modes work with nonsequential IDs", () => {
+test("The seven modes work with nonsequential IDs", () => {
   const ids = [3, 17, 12, 9],
     s = emptyStudy();
   s.last = { 3: true, 17: false };
@@ -42,6 +42,7 @@ test("The six modes work with nonsequential IDs", () => {
   const run = (mode: Settings["mode"]) =>
     orderFor(ids, s, { ...settings, mode });
   assert.deepEqual(run("all"), ids);
+  assert.deepEqual(run("continuous"), ids);
   assert.deepEqual(run("range"), [3, 17]);
   assert.deepEqual(run("todo"), [12, 9]);
   assert.deepEqual(run("marked"), [12]);

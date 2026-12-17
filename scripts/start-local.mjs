@@ -56,7 +56,12 @@ supabase("migration", "up", "--local");
 for (const mode of ["migrate", "sync"])
   execFileSync(
     process.execPath,
-    ["--env-file=.env.local", "scripts/sync_data.ts", mode],
+    [
+      "--env-file=.env.local",
+      "scripts/sync_data.ts",
+      mode,
+      ...(mode === "sync" ? ["--startup"] : []),
+    ],
     { stdio: "inherit" },
   );
 if (!existsSync(".quizlab/accounts.json")) local("local-accounts");

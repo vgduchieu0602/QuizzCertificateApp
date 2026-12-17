@@ -1,6 +1,7 @@
 import { authenticate } from "../modules/auth/application/auth_usecase.ts";
 import {
   getProfile,
+  setPageSize,
   members,
 } from "../modules/user/application/user_usecase.ts";
 import {
@@ -46,21 +47,26 @@ export async function execute(
         ),
       };
     case "list": {
-      const [courses, studies] = await Promise.all([
+      const [courses, studies, pageSize] = await Promise.all([
         catalog(db.cert, actor),
         db.practice.studies(actor.id),
+        db.user.pageSize(),
       ]);
       return {
         actor,
+        pageSize,
         courses: courses.map((b) => ({
           ...b,
           study: studies[b.id] ?? emptyStudy(),
         })),
       };
     }
+    case "pageSize":
+      await setPageSize(db.user, actor, c.pageSize);
+      return {};
     case "admin":
       return {
-        edition: await editCertificate(db.cert, actor, c.id, c.version),
+        edition: await editCertificate(db.cert, actor, c.id),
       };
     case "publish":
       await publish(db.cert, actor, c.bank, c.version);

@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { usePagination } from "../pagination";
+import { CertificateLogo } from "./logo";
+import { useWorkspace } from "../workspace";
+import { message, request } from "../client";
 import {
   BookOpen,
   Bookmark,
@@ -14,6 +18,8 @@ import {
   Target,
   XCircle,
   ArrowRight,
+  ListChecks,
+  Trash2,
 } from "lucide-react";
 import {
   filtered,
@@ -31,6 +37,7 @@ const symbols = {
   todo: Clock3,
   wrong: XCircle,
   marked: Bookmark,
+  continuous: ListChecks,
 };
 type Props = {
   course: Course;
@@ -58,7 +65,7 @@ export function Home({ course: c, start, resume }: Props) {
       <section className="hero">
         <div>
           <span className="pill line">
-            <Cloud />
+            {c.logo ? <CertificateLogo logo={c.logo} /> : <Cloud />}
             {c.provider}
           </span>
           <h1>{c.title}</h1>
@@ -94,7 +101,11 @@ export function Home({ course: c, start, resume }: Props) {
             e.preventDefault();
             if (
               active &&
-              !confirm("Lưu phiên hiện tại vào lịch sử và bắt đầu phiên mới?")
+              !confirm(
+                session.mode === "continuous"
+                  ? "Nộp các câu đã xác nhận và bắt đầu phiên mới?"
+                  : "Lưu phiên hiện tại vào lịch sử và bắt đầu phiên mới?",
+              )
             )
               return;
             start({ mode, count: +qty, from: +from, to: +to, shuffle });
@@ -112,11 +123,13 @@ export function Home({ course: c, start, resume }: Props) {
                   <span className="grow">
                     <b>{modes[key]}</b>
                     <small>
-                      {key === "random"
-                        ? "Chọn số lượng câu"
-                        : key === "range"
-                          ? "Chọn từ câu đến câu"
-                          : filtered(ids, s, key).length + " câu"}
+                      {key === "continuous"
+                        ? "Tự chuyển câu sau khi xác nhận. Cắm cờ để xem lại, chấm điểm khi nộp bài."
+                        : key === "random"
+                          ? "Chọn số lượng câu"
+                          : key === "range"
+                            ? "Chọn từ câu đến câu"
+                            : filtered(ids, s, key).length + " câu"}
                     </small>
                   </span>
                   <input
@@ -266,7 +279,43 @@ export function Records({
   resume: Props["resume"];
 }) {
   const [query, setQuery] = useState("");
+  const { refresh } = useWorkspace();
+  const [deleting, setDeleting] = useState(false);
+  const [error, fail] = useState("");
   const runs = c.study.runs;
+  async function remove(run: Run | null) {
+    const target = run
+      ? "phiên " + new Date(run.started).toLocaleString("vi-VN")
+      : "tất cả " +
+        runs.length +
+        " phiên của " +
+        c.title +
+        " (kể cả phiên đang làm)";
+    if (
+      deleting ||
+      !confirm(
+        "Xóa " +
+          target +
+          "? Tiến độ sẽ được tính lại. Sổ tay được giữ nguyên. Không thể hoàn tác.",
+      )
+    )
+      return;
+    setDeleting(true);
+    fail("");
+    try {
+      await request({
+        op: "deleteHistory",
+        id: c.id,
+        revision: c.study.revision,
+        runId: run?.id ?? null,
+      });
+      await refresh();
+    } catch (e) {
+      fail(message(e));
+    } finally {
+      setDeleting(false);
+    }
+  }
   const rows = c.ids.filter((n) => {
     const entry = c.study.entries[n];
     return (
@@ -278,10 +327,29 @@ export function Records({
         .includes(query.toLowerCase())
     );
   });
+  const notes = usePagination(rows, query);
+  const history = usePagination(runs);
   return (
-    <section className="card stack">
+    <section className="card stack" data-paged>
       <small>{c.title}</small>
-      <h1>{notebook ? "Sổ tay của tôi" : "Lịch sử luyện tập"}</h1>
+      <div className="line wrap spread">
+        <h1>{notebook ? "Sổ tay của tôi" : "Lịch sử luyện tập"}</h1>
+        {!notebook && runs.length > 0 && (
+          <button
+            className="negative"
+            disabled={deleting}
+            onClick={() => remove(null)}
+          >
+            <Trash2 />
+            Xóa lịch sử chứng chỉ này
+          </button>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="negative">
+          {error}
+        </p>
+      )}
       {notebook ? (
         <>
           <input
@@ -295,7 +363,7 @@ export function Records({
               tập để xem lại tại đây.
             </p>
           )}
-          {rows.map((n) => {
+          {notes.rows.map((n) => {
             const e = c.study.entries[n],
               run =
                 runs.find((r) => r.order.includes(n) && r.answers[n]) ??
@@ -321,33 +389,52 @@ export function Records({
               </div>
             );
           })}
+          {notes.controls}
         </>
       ) : (
         <>
           {!runs.length && (
             <p>Chưa có phiên học. Chọn một chế độ luyện tập để bắt đầu.</p>
           )}
-          {runs.map((r) => {
+          {history.rows.map((r) => {
             const t = totals(r);
             return (
-              <button
-                className="tile line"
-                key={r.id}
-                onClick={() => resume(r)}
-              >
-                {r.ended ? <History /> : <Play />}
-                <span className="grow">
-                  {modes[r.mode]} · {r.order.length} câu
-                  <small>
-                    {new Date(r.started).toLocaleString("vi-VN")} · {t.right}{" "}
-                    đúng · {t.wrong} sai · {t.skip} chưa làm
-                  </small>
-                </span>
-                {r.ended ? "Xem lại" : "Tiếp tục"}
-                <ChevronRight />
-              </button>
+              <div className="line tile history-row" key={r.id}>
+                <button
+                  className="grow line"
+                  disabled={deleting}
+                  onClick={() => resume(r)}
+                >
+                  {r.ended ? <History /> : <Play />}
+                  <span className="grow">
+                    {modes[r.mode]} · {r.order.length} câu
+                    <small>
+                      {new Date(r.started).toLocaleString("vi-VN")} ·{" "}
+                      {r.mode === "continuous" && !r.ended
+                        ? r.order.length - t.skip + " đã làm"
+                        : t.right + " đúng · " + t.wrong + " sai"}{" "}
+                      · {t.skip} chưa làm
+                      {!!r.flags?.length && " · " + r.flags.length + " cờ"}
+                    </small>
+                  </span>
+                  {r.ended ? "Xem lại" : "Tiếp tục"}
+                  <ChevronRight />
+                </button>
+                <button
+                  disabled={deleting}
+                  className="negative"
+                  aria-label={
+                    "Xóa phiên " + new Date(r.started).toLocaleString("vi-VN")
+                  }
+                  title="Xóa phiên"
+                  onClick={() => remove(r)}
+                >
+                  <Trash2 />
+                </button>
+              </div>
             );
           })}
+          {history.controls}
         </>
       )}
     </section>

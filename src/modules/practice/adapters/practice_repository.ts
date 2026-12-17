@@ -41,14 +41,24 @@ export function practiceRepository(db: SupabaseClient): PracticeRepository {
       const payload = n
         ? { revision: s.revision, entries: { [n]: s.entries[n] } }
         : { ...s, runs: s.runs.slice(0, 2), entries: {} };
-      const { error } = await db.rpc("quiz_commit", {
+      const { error } = await db.rpc(n ? "quiz_commit" : "quiz_save_runs", {
         uid: owner,
         cid: id,
         payload,
-        entry_id: n ?? null,
+        ...(n ? { entry_id: n } : {}),
       });
       if (error?.code === "40001" || error?.code === "23505")
         throw new Invalid(stale);
+      if (error) throw error;
+    },
+    async deleteHistory(owner, id, revision, runId) {
+      const { error } = await db.rpc("quiz_delete_history", {
+        uid: owner,
+        cid: id,
+        expected: revision,
+        sid: runId,
+      });
+      if (error?.code === "40001") throw new Invalid(stale);
       if (error) throw error;
     },
   };

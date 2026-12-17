@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -14,6 +14,12 @@ test("QuizLab student and admin", async ({ page }) => {
   const id = "check-" + Date.now(),
     users = [];
   const errors = [];
+  const { data: settings, error: settingsError } = await api
+    .from("quiz_settings")
+    .select("page_size")
+    .single();
+  if (settingsError) throw settingsError;
+  let changedSize = false;
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(8000);
   try {
@@ -33,6 +39,15 @@ test("QuizLab student and admin", async ({ page }) => {
       if (result.error) throw result.error;
     }
     const [admin, learner] = users;
+    async function progress() {
+      const { data, error } = await api
+        .from("question_progress")
+        .select("ok")
+        .eq("owner", learner.id)
+        .eq("course", "ace");
+      if (error) throw error;
+      return data.map((row) => row.ok);
+    }
     const el = (s) => page.locator(s).first();
     const btn = (label) =>
       page.getByRole("button", { name: label, exact: true }).first();
@@ -127,9 +142,60 @@ test("QuizLab student and admin", async ({ page }) => {
     await hit("Bỏ qua");
     await page.waitForURL("**/result");
     await click("nav a[href='/notebook']");
+    await page.selectOption(".courseSelect", "ace");
     await page.getByText("Ghi chú của học viên").first().waitFor();
     await click("nav a[href='/history']");
+    await page.selectOption(".courseSelect", "ace");
     await page.getByText(/1 sai/).first().waitFor();
+    await size(1280);
+    await page.goto(url + "/certificates/ace");
+    await click(".mode.continuous");
+    await hit("Bắt đầu luyện tập");
+    await hit("Cắm cờ");
+    await btn("Bỏ cờ").waitFor();
+    await hit("Đáp án B");
+    await hit("Xác nhận");
+    await page.getByText("Câu 2/387", { exact: true }).waitFor();
+    await page.reload();
+    await page.locator(".numbers .completed").waitFor();
+    assert.deepEqual(await progress(), [false]);
+    await snap("continuous");
+    await hit("Xem cờ (1)");
+    assert.equal(await page.locator(".numbers button").count(), 1);
+    await click(".numbers button");
+    await page.getByText("Câu 1/387", { exact: true }).waitFor();
+    assert.equal(await page.locator(".verdict,.reason").count(), 0);
+    await hit("Đáp án A");
+    await hit("Xác nhận");
+    await page.getByText("Câu 2/387", { exact: true }).waitFor();
+    await hit("Tất cả câu");
+    await hit("Trang sau");
+    await btn("Trang trước").click();
+    await size(390);
+    await snap("continuous-mobile");
+    await hit("Nộp bài");
+    await page.waitForURL("**/result");
+    assert.deepEqual(await progress(), [true]);
+    await hit("Xem cờ (1)");
+    await click(".numbers button");
+    await el(".verdict").waitFor();
+    await click("nav a[href='/history']");
+    await page.selectOption(".courseSelect", "ace");
+    await page.locator(".history-row .negative").first().click();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".history-row").length === 1,
+    );
+    assert.deepEqual(await progress(), [false]);
+    await page.getByText(/1 sai/).first().waitFor();
+    await hit("Xóa lịch sử chứng chỉ này");
+    await page.getByText(/Chưa có phiên học/).waitFor();
+    assert.deepEqual(await progress(), []);
+    await page.reload();
+    await page.selectOption(".courseSelect", "ace");
+    await page.getByText(/Chưa có phiên học/).waitFor();
+    await click("nav a[href='/notebook']");
+    await page.selectOption(".courseSelect", "ace");
+    await page.getByText("Ghi chú của học viên").first().waitFor();
     await hit("Chế độ tối");
     await click("nav a");
     await el(".dashboard").waitFor();
@@ -149,9 +215,35 @@ test("QuizLab student and admin", async ({ page }) => {
       "Auth, practice, highlight, answer, note, mark, reload, history, privacy OK",
     );
     await click("nav a[href='/admin']");
+    await page.fill('[name="pageSize"]', "1");
+    changedSize = true;
+    await hit("Lưu phân trang");
+    await page.getByText(/Đã lưu · 1 mục/).waitFor();
+    await page.reload();
+    assert.equal(await page.inputValue('[name="pageSize"]'), "1");
+    await page.getByRole("link", { name: "Thành viên", exact: true }).click();
+    await page.getByRole("heading", { name: "Thành viên" }).waitFor();
+    await expect(page.locator(".tile")).toHaveCount(1);
+    await hit("Trang sau");
+    await btn("Trang trước").click();
+    await click("nav a[href='/admin']");
+    await page
+      .locator(".manager .tile")
+      .filter({ hasText: "Associate Cloud Engineer" })
+      .click();
+    await btn("Sửa câu 1").waitFor();
+    await hit("Trang sau");
+    await btn("Sửa câu 2").waitFor();
+    await page.fill(".manager .search input", "#387");
+    await btn("Sửa câu 387").waitFor();
+    await expect(page.locator(".pagination")).toHaveCount(0);
+    await hit("Danh sách");
+    await page.fill('[name="pageSize"]', "20");
+    await hit("Lưu phân trang");
+    await page.getByText(/Đã lưu · 20 mục/).waitFor();
     await page.locator(".manager button.primary").click();
 
-    await el(".manager form").waitFor();
+    await el(".manager form.edit").waitFor();
     await snap("create");
     await page.fill('[placeholder="Associate Cloud Engineer"]', "Bộ kiểm thử");
     await page.fill("[placeholder=ace]", id);
@@ -195,14 +287,31 @@ test("QuizLab student and admin", async ({ page }) => {
     assert.equal(await page.locator(".incorrect").count(), 1);
     await click("nav a[href='/admin']");
     await page.locator(".manager .tile").filter({ hasText: id }).click();
+    await el(".logo-picker").waitFor();
     await snap("manage");
+    await page.setInputFiles(".logo-picker input", {
+      name: "example.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
+    await hit("Lưu ảnh");
+    await page.getByText(/1 câu · Phiên bản 4/).waitFor();
+    await page.reload();
+    await el(".logo-picker img").waitFor();
+    assert.equal(await page.getByLabel("Khôi phục từ phiên bản").count(), 0);
+    assert.equal(await btn("Chuyển về bản nháp").count(), 0);
+    await click("nav a");
+    await page
+      .locator("article")
+      .filter({ hasText: id })
+      .locator("img")
+      .waitFor();
+    await page.goto(url + "/admin/certificates/" + id);
     await hit("Xóa câu 1");
     await page.getByText(/0 câu · Phiên bản/).waitFor();
-    await page.getByLabel("Khôi phục từ phiên bản").selectOption("2");
-    await hit("Xác nhận nhập");
-    await page.getByText(/1 câu · Phiên bản 5/).waitFor();
-    await hit("Chuyển về bản nháp");
-    await btn("Phát hành").waitFor();
     await click("nav a");
     await el(".dashboard").waitFor();
     assert.equal(
@@ -214,6 +323,8 @@ test("QuizLab student and admin", async ({ page }) => {
     );
     assert.deepEqual(errors, []);
   } finally {
+    if (changedSize)
+      await api.from("quiz_settings").update(settings).eq("singleton", true);
     for (const u of users) {
       await api.from("memberships").delete().eq("email", u.email);
       await api.auth.admin.deleteUser(u.id);

@@ -11,6 +11,7 @@ Bạn cần quyền quản lý một dự án Supabase **của công ty**. Các 
    1. [00100 · Khởi tạo](../supabase/migrations/20261216000100_quizlab.sql)
    2. [00200 · Danh mục, Storage, quyền và lịch sử](../supabase/migrations/20261216000200_library.sql)
    3. [00300 · Kiểm tra phiên bản sổ tay](../supabase/migrations/20261216000300_notebook_revision.sql)
+   4. [00400 · Làm một mạch, xóa lịch sử và phân trang](../supabase/migrations/20261216000400_practice_and_pagination.sql)
 3. Mở **Table Editor** và tìm `memberships`, `certificates`, `practice_sessions`. Mở **Storage** và kiểm tra bucket `certificates` ở trạng thái riêng tư. Giữ nguyên chế độ này vì tệp chứa đáp án. Xem [quyền truy cập Storage](https://supabase.com/docs/guides/storage/buckets/fundamentals).
 
 Nếu có sẵn dữ liệu từ phiên bản trước, **dừng trước khi chạy SQL** và đọc phần nâng cấp trong [06](06-du-lieu.md).

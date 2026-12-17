@@ -6,6 +6,7 @@ import {
   Check,
   Eraser,
   Highlighter,
+  Flag,
   NotebookPen,
   Undo2,
   X,
@@ -21,6 +22,8 @@ import {
   type Stroke,
   type VisibleQuestion,
 } from "../../modules/domain";
+
+import { usePagination } from "../pagination";
 
 type TextProps = {
   field: string;
@@ -123,7 +126,10 @@ type Props = {
   back: () => void;
   go: (index: number) => void;
   answer: (sel: string[]) => void;
-  finish: () => void;
+  finish: (hasUnsavedSelection: boolean) => void;
+  flag: () => void;
+  onlyFlags: boolean;
+  filterFlags: (value: boolean) => void;
   save: (entry: Journal) => Promise<boolean>;
 };
 export function Practice({
@@ -135,23 +141,118 @@ export function Practice({
   go,
   answer,
   finish,
+  flag,
+  onlyFlags,
+  filterFlags,
   save,
 }: Props) {
   const q = v.question,
     index = v.index,
     a = r.answers[q.n],
     t = totals(r),
-    review = !!r.ended;
+    review = !!r.ended,
+    continuous = r.mode === "continuous",
+    confirmed = r.pending?.[q.n],
+    flags = new Set(r.flags),
+    flagged = flags.has(q.n),
+    done = r.order.length - t.skip;
   const entry = c.study.entries[q.n] ?? emptyJournal();
   const [pen, togglePen] = useState(false),
     [notes, toggleNotes] = useState(false),
     [draft, setDraft] = useState(entry.note),
-    [selection, pick] = useState<string[]>([]);
+    [selection, pick] = useState<string[]>(confirmed ?? []);
+  const unchanged =
+    confirmed &&
+    selection.length === confirmed.length &&
+    selection.every((k) => confirmed.includes(k));
   const [showMine, mine] = useState(true);
   const personal = showMine ? entry.strokes : [];
   const end = index === r.order.length - 1;
   const locked = !!a || review || busy;
-  const next = () => (end ? finish() : go(index + 1));
+  const filtered = onlyFlags && flags.size > 0;
+  const numbers = r.order
+    .map((id, i) => ({ id, i }))
+    .filter(({ id }) => !filtered || flags.has(id));
+  const page = usePagination(
+    numbers,
+    String(filtered),
+    numbers.findIndex((item) => item.i === index),
+  );
+  const navigator = (
+    <>
+      {continuous && (
+        <div className="line flag-actions">
+          {!review && (
+            <button
+              disabled={busy}
+              aria-pressed={flagged}
+              className={flagged ? "yellow" : "soft"}
+              onClick={flag}
+            >
+              <Flag fill={flagged ? "currentColor" : "none"} />
+              {flagged ? "Bỏ cờ" : "Cắm cờ"}
+            </button>
+          )}
+          <button
+            disabled={!flags.size}
+            className={filtered ? "yellow" : ""}
+            aria-pressed={filtered}
+            onClick={() => filterFlags(!filtered)}
+          >
+            {filtered ? "Tất cả câu" : "Xem cờ (" + flags.size + ")"}
+          </button>
+        </div>
+      )}
+      <div className="numbers">
+        {page.rows.map(({ id, i }) => {
+          const answer = r.answers[id];
+          const completed = !!r.pending?.[id];
+          const status = answer
+            ? answer.ok
+              ? "Đúng"
+              : "Sai"
+            : completed
+              ? "Đã làm"
+              : "Chưa làm";
+          const label =
+            "Câu " +
+            (i + 1) +
+            " · " +
+            status +
+            (flags.has(id) ? " · Có cờ" : "");
+          return (
+            <button
+              key={id}
+              disabled={busy}
+              title={label}
+              aria-label={label}
+              aria-current={!v.results && i === index ? "step" : undefined}
+              className={[
+                !v.results && i === index ? "current" : "",
+                answer
+                  ? answer.ok
+                    ? "yes"
+                    : "no"
+                  : completed
+                    ? "completed"
+                    : "",
+                c.study.entries[id]?.marked && !continuous ? "flag" : "",
+              ].join(" ")}
+              onClick={() => go(i)}
+            >
+              {i + 1}
+              {flags.has(id) && (
+                <Flag className="question-flag" fill="currentColor" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {page.controls}
+    </>
+  );
+  const submit = () => finish(!unchanged && !!(confirmed || selection.length));
+  const next = () => (end ? submit() : go(index + 1));
   function choose(k: string) {
     if (locked || pen) return;
     if (q.count === 1) pick([k]);
@@ -161,6 +262,7 @@ export function Practice({
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (
+        (e.target as HTMLElement).closest("select") ||
         notes ||
         busy ||
         v.results ||
@@ -181,7 +283,7 @@ export function Practice({
         e.key === "Enter" &&
         !(e.target as HTMLElement).closest("button,input,textarea")
       ) {
-        if (locked) next();
+        if (locked || unchanged) next();
         else if (selection.length === q.count) answer(selection);
       } else {
         const k = /^[1-9]$/.test(e.key)
@@ -223,7 +325,7 @@ export function Practice({
   }
   if (v.results)
     return (
-      <section className="card stack">
+      <section className="card stack" data-paged>
         <small>{c.title}</small>
         <h1>Kết quả luyện tập</h1>
         <h2>
@@ -235,17 +337,7 @@ export function Practice({
         <button className="primary" onClick={back}>
           Về trang luyện tập
         </button>
-        <div className="numbers">
-          {r.order.map((id, i) => (
-            <button
-              key={id}
-              className={r.answers[id] ? (r.answers[id].ok ? "yes" : "no") : ""}
-              onClick={() => go(i)}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </div>
+        {navigator}
         <small>Chọn số câu để xem lại bài làm.</small>
       </section>
     );
@@ -258,14 +350,27 @@ export function Practice({
         <b>
           {review ? "Xem lại · " : ""}Câu {index + 1}/{r.order.length}
         </b>
-        <button onClick={finish}>{review ? "Kết quả" : "Kết thúc"}</button>
+        <button disabled={busy} onClick={submit}>
+          {review ? "Kết quả" : continuous ? "Nộp bài" : "Kết thúc"}
+        </button>
       </div>
-      <progress value={t.right + t.wrong} max={r.order.length} />
+      <progress aria-label="Số câu đã làm" value={done} max={r.order.length} />
       <div className="columns practice">
         <div>
           <section className={"card stack " + (pen ? "pen" : "")}>
             <div className="line wrap toolbar">
               <b className="grow">#{q.number ?? q.n}</b>
+              {continuous && !review && (
+                <button
+                  aria-label={flagged ? "Bỏ cờ" : "Cắm cờ"}
+                  className={"mobile-flag " + (flagged ? "yellow" : "")}
+                  disabled={busy}
+                  aria-pressed={flagged}
+                  onClick={flag}
+                >
+                  <Flag fill={flagged ? "currentColor" : "none"} />
+                </button>
+              )}
               <button
                 className={pen ? "yellow" : ""}
                 aria-pressed={pen}
@@ -346,6 +451,14 @@ export function Practice({
                 </button>
               )}
             </div>
+            {confirmed && (
+              <small className="line positive" role="status">
+                <Check />
+                {unchanged
+                  ? "Đã làm · Bạn có thể đổi đáp án trước khi nộp."
+                  : "Xác nhận lại để lưu thay đổi."}
+              </small>
+            )}
             {a && (
               <div role="status" className={"verdict " + (a.ok ? "yes" : "no")}>
                 {a.ok
@@ -429,11 +542,17 @@ export function Practice({
               Trước
             </button>
             <span className="grow" />
-            {!a && !review ? (
+            {!a && !review && !unchanged ? (
               <>
-                <button disabled={busy} onClick={next}>
-                  Bỏ qua
-                </button>
+                {confirmed ? (
+                  <button disabled={busy} onClick={() => pick(confirmed)}>
+                    Hủy sửa
+                  </button>
+                ) : (
+                  <button disabled={busy} onClick={next}>
+                    Bỏ qua
+                  </button>
+                )}
                 <button
                   disabled={busy || selection.length !== q.count}
                   className="primary"
@@ -445,48 +564,32 @@ export function Practice({
               </>
             ) : (
               <button disabled={busy} className="primary" onClick={next}>
-                {end ? "Kết quả" : "Câu tiếp"}
+                {end
+                  ? continuous && !review
+                    ? "Nộp bài"
+                    : "Kết quả"
+                  : "Câu tiếp"}
                 <ArrowRight />
               </button>
             )}
           </div>
         </div>
-        <aside className="card stack navigator">
+        <aside className="card stack navigator" data-paged>
           <h2>Danh sách câu hỏi</h2>
-          <div className="line spread">
-            <span className="positive">{t.right} đúng</span>
-            <span className="negative">{t.wrong} sai</span>
-            <span>{t.skip} còn lại</span>
+          <div className="line spread" aria-live="polite">
+            {continuous && !review ? (
+              <b>{done} đã làm</b>
+            ) : (
+              <>
+                <span className="positive">{t.right} đúng</span>
+                <span className="negative">{t.wrong} sai</span>
+              </>
+            )}
+            <span>
+              {t.skip} {review ? "bỏ qua" : "còn lại"}
+            </span>
           </div>
-          <div
-            className="numbers"
-            ref={(el) => {
-              if (el) {
-                const cur = el.querySelector<HTMLElement>(".current");
-                if (
-                  cur &&
-                  (cur.offsetTop < el.scrollTop ||
-                    cur.offsetTop > el.scrollTop + el.clientHeight - 40)
-                )
-                  el.scrollTop = cur.offsetTop - el.clientHeight / 2;
-              }
-            }}
-          >
-            {r.order.map((id, i) => (
-              <button
-                disabled={busy}
-                key={id}
-                className={[
-                  index === i ? "current" : "",
-                  r.answers[id] ? (r.answers[id].ok ? "yes" : "no") : "",
-                  c.study.entries[id]?.marked ? "flag" : "",
-                ].join(" ")}
-                onClick={() => go(i)}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
+          {navigator}
           {entry.note && (
             <div className="note">
               <b>Ghi chú của tôi</b>

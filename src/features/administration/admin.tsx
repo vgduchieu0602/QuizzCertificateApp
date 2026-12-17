@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import { usePagination } from "../pagination";
+import { LogoPicker } from "./logo-picker";
+import { CertificateLogo } from "../certificate/logo";
 import { useWorkspace } from "../workspace";
 import { documentOf, importBank } from "../../contracts/document";
 
@@ -240,6 +243,7 @@ function Admin({
   const router = useRouter(),
     path = usePathname(),
     { certificateId } = useParams<{ certificateId?: string }>();
+  const { pageSize } = useWorkspace();
   const [roles, setRoles] = useState("");
   useEffect(() => {
     if (path.endsWith("/new")) open(blank());
@@ -252,7 +256,7 @@ function Admin({
     setBank(value);
     show(undefined);
     edit(undefined);
-    search("");
+    if (!value?.version || value.id !== bank?.id) search("");
     tell("");
     window.scrollTo(0, 0);
   }
@@ -299,7 +303,15 @@ function Admin({
             bank.id +
             ". Hãy chọn đúng tệp hoặc tạo chứng chỉ mới.",
         );
-      show(incoming);
+      if (
+        bank?.version &&
+        bank.isPublished !== false &&
+        incoming.isPublished === false
+      )
+        throw Error(
+          "Chứng chỉ đã phát hành. Hãy đặt isPublished thành true trong tệp.",
+        );
+      show({ ...incoming, logo: incoming.logo || bank?.logo || "" });
     });
   }
   const upload = (
@@ -332,8 +344,11 @@ function Admin({
         String(q.number ?? q.n) === query.replace("#", "") ||
         q.stem.toLowerCase().includes(query.toLowerCase()),
     ) ?? [];
+  const questions = usePagination(matches, query);
+  const importing = usePagination(preview?.questions ?? []);
+  const catalog = usePagination(courses);
   return (
-    <section className="card stack manager">
+    <section className="card stack manager" data-paged>
       {feedback && (
         <div className="feedback line spread" role="status">
           {feedback}
@@ -344,7 +359,10 @@ function Admin({
       )}
       {preview ? (
         <>
-          <h2>Xem trước · {preview.title}</h2>
+          <h2 className="line">
+            <CertificateLogo logo={preview.logo} />
+            Xem trước · {preview.title}
+          </h2>
           <p>
             {preview.questions.filter((q) => q.explanation).length} lời giải
             chung ·{" "}
@@ -383,7 +401,7 @@ function Admin({
             </button>
             <button onClick={() => show(undefined)}>Hủy</button>
           </div>
-          {preview.questions.map((q) => (
+          {importing.rows.map((q) => (
             <details key={q.n}>
               <summary>
                 #{q.number ?? q.n} · {q.stem}
@@ -397,7 +415,10 @@ function Admin({
               ))}
             </details>
           ))}
+          {importing.controls}
         </>
+      ) : !bank && certificateId ? (
+        <p>{busy ? "Đang tải bộ đề…" : "Không tìm thấy chứng chỉ."}</p>
       ) : !bank ? (
         <>
           <div className="line wrap">
@@ -415,13 +436,45 @@ function Admin({
               Tạo chứng chỉ
             </button>
           </div>
-          {courses.map((c) => (
+          <form
+            className="line wrap page-settings"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const size = Number(
+                new FormData(e.currentTarget).get("pageSize"),
+              );
+              void work(async () => {
+                await request({ op: "pageSize", pageSize: size });
+                await refresh();
+                tell("Đã lưu · " + size + " mục mỗi trang.");
+              });
+            }}
+          >
+            <label className="line wrap">
+              Số mục mỗi trang
+              <input
+                key={pageSize}
+                type="number"
+                name="pageSize"
+                defaultValue={pageSize}
+                min={1}
+                max={100}
+                required
+              />
+            </label>
+            <button className="soft" disabled={busy}>
+              Lưu phân trang
+            </button>
+            <small>Áp dụng cho tất cả người dùng · 1–100 mục</small>
+          </form>
+          {catalog.rows.map((c) => (
             <button
               className="line tile"
               disabled={busy}
               key={c.id}
               onClick={() => router.push("/admin/certificates/" + c.id)}
             >
+              <CertificateLogo logo={c.logo} />
               <span className="grow">
                 {c.title}
                 <small>
@@ -437,6 +490,7 @@ function Admin({
               Quản lý
             </button>
           ))}
+          {catalog.controls}
         </>
       ) : selected ? (
         <Editor
@@ -496,39 +550,12 @@ function Admin({
                   />
                 </label>
               ))}
-              <label>
-                Logo tùy chọn · PNG, JPEG hoặc WebP, tối đa 100 KB
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    if (
-                      !["image/png", "image/jpeg", "image/webp"].includes(
-                        f.type,
-                      ) ||
-                      f.size > 100000
-                    ) {
-                      tell("Hãy chọn ảnh PNG, JPEG hoặc WebP dưới 100 KB.");
-                      e.target.value = "";
-                      setBank({ ...bank, logo: "" });
-                      return;
-                    }
-                    const reader = new FileReader();
-                    lock(true);
-                    reader.onload = () => {
-                      tell("");
-                      setBank(
-                        (b) => b && { ...b, logo: String(reader.result) },
-                      );
-                    };
-                    reader.onerror = () => tell("Không đọc được logo.");
-                    reader.onloadend = () => lock(false);
-                    reader.readAsDataURL(f);
-                  }}
-                />
-              </label>
+              <LogoPicker
+                logo={bank.logo}
+                busy={busy}
+                onReading={lock}
+                onChange={(logo) => setBank((b) => b && { ...b, logo })}
+              />
               <label>
                 Vai trò, cách nhau bằng dấu phẩy
                 <input
@@ -594,51 +621,25 @@ function Admin({
                   nội dung trước khi phát hành.
                 </p>
               ) : null}
-              <div className="line wrap">
+              {bank.isPublished === false && (
                 <button
                   className="soft"
                   disabled={busy}
-                  onClick={() =>
-                    store({ ...bank, isPublished: bank.isPublished === false })
-                  }
+                  onClick={() => store({ ...bank, isPublished: true })}
                 >
-                  {bank.isPublished === false
-                    ? "Phát hành"
-                    : "Chuyển về bản nháp"}
+                  Phát hành
                 </button>
-                {bank.version > 1 && (
-                  <label>
-                    Khôi phục từ phiên bản
-                    <select
-                      aria-label="Khôi phục từ phiên bản"
-                      value=""
-                      disabled={busy}
-                      onChange={(e) => {
-                        const version = Number(e.target.value);
-                        if (version)
-                          void work(async () =>
-                            show(
-                              (
-                                await request({
-                                  op: "admin",
-                                  id: bank.id,
-                                  version,
-                                })
-                              ).edition,
-                            ),
-                          );
-                      }}
-                    >
-                      <option value="">Xem bản trước</option>
-                      {Array.from({ length: bank.version - 1 }, (_, i) => (
-                        <option key={i} value={i + 1}>
-                          v{i + 1}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </div>
+              )}
+              {!path.endsWith("/import") && (
+                <LogoPicker
+                  key={bank.version}
+                  editing
+                  logo={bank.logo}
+                  busy={busy}
+                  onChange={(logo) => store({ ...bank, logo })}
+                />
+              )}
+
               <label className="search line">
                 <Search />
                 <input
@@ -650,7 +651,7 @@ function Admin({
               <small>
                 {matches.length} câu · Phiên bản {bank.version}
               </small>
-              {matches.map((q) => (
+              {questions.rows.map((q) => (
                 <div className="line tile" key={q.n}>
                   <span className="grow clamp">
                     #{q.number ?? q.n} · {q.stem}
@@ -688,6 +689,7 @@ function Admin({
                   </button>
                 </div>
               ))}
+              {questions.controls}
             </>
           )}
         </>
