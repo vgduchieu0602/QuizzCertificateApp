@@ -7,6 +7,9 @@ import type { CertificateRepository } from "../../src/modules/certificate/ports/
 import type { PracticeRepository } from "../../src/modules/practice/ports/practice_repository.ts";
 import {
   emptyStudy,
+  emptyJournal,
+  modes,
+  type Mode,
   type Study,
   type Edition,
   type Settings,
@@ -21,6 +24,7 @@ const bank: Edition = {
 const learner = { id: "1", email: "student@example.com", admin: false };
 const settings: Settings = {
   mode: "all",
+  feedback: "immediate",
   from: 1,
   to: 2,
   count: 1,
@@ -101,14 +105,14 @@ test("Learner permission, owner isolation, versioned review and duplicate submit
   );
 });
 
-test("Continuous practice saves choices and flags, revealing grades only on submission", async () => {
+test("Deferred range saves choices and flags, revealing grades only on submission", async () => {
   const db = fixture();
   const id = bank.id;
   const start = await execute(db, learner, {
     op: "start",
     id,
     revision: 0,
-    settings: { ...settings, mode: "continuous" },
+    settings: { ...settings, mode: "range", feedback: "deferred" },
   });
   const cursor = { id, runId: start.study!.runs[0].id, index: 0 };
   await execute(db, learner, { op: "flag", ...cursor, revision: 1 });
@@ -157,6 +161,78 @@ test("Continuous practice saves choices and flags, revealing grades only on subm
   await assert.rejects(
     execute(db, learner, { op: "flag", ...cursor, revision: 7 }),
   );
+});
+
+test("All groups support both feedback timings across reload and review", async () => {
+  for (const mode of Object.keys(modes) as Mode[]) {
+    for (const feedback of ["immediate", "deferred"] as const) {
+      const db = fixture(),
+        id = bank.id;
+      const initial = emptyStudy();
+      if (mode === "wrong") initial.last[1] = false;
+      if (mode === "marked")
+        initial.entries[1] = { ...emptyJournal(), marked: true };
+      await db.practice.save(learner.id, id, initial);
+      const start = await execute(db, learner, {
+        op: "start",
+        id,
+        revision: 0,
+        settings: { ...settings, mode, feedback },
+      });
+      const run = start.study!.runs[0];
+      assert.equal(run.feedback, feedback);
+      assert.equal(run.mode, mode);
+      assert.equal(start.question!.solution, undefined);
+      const cursor = { id, runId: run.id, index: 0 };
+      const q = bank.questions.find((q) => q.n === run.order[0])!;
+      const reply = await execute(db, learner, {
+        op: "answer",
+        ...cursor,
+        sel: q.answer,
+        revision: 1,
+      });
+      const saved = await execute(db, learner, { op: "show", ...cursor });
+      if (feedback === "immediate") {
+        assert.deepEqual(reply.question!.solution, q);
+        assert.deepEqual(saved.question!.solution, q);
+        assert.equal(saved.study!.last[q.n], true);
+      } else {
+        assert.equal(reply.question!.solution, undefined);
+        assert.equal(saved.question!.solution, undefined);
+        assert.deepEqual(saved.study!.last, initial.last);
+        assert.deepEqual(saved.study!.runs[0].answers, {});
+      }
+      const result = await execute(db, learner, {
+        op: "finish",
+        ...cursor,
+        revision: 2,
+      });
+      assert.deepEqual(result.question!.solution, q);
+      assert.equal(result.study!.last[q.n], true);
+      if (run.order.length > 1) {
+        const skipped = await execute(db, learner, {
+          op: "show",
+          ...cursor,
+          index: 1,
+        });
+        assert.deepEqual(skipped.question!.solution, bank.questions[1]);
+        assert.equal(skipped.study!.last[run.order[1]], undefined);
+      }
+    }
+  }
+});
+
+test("Legacy starts keep their timing, unknown feedback is rejected", () => {
+  const start = (mode: string, feedback?: string) =>
+    command.parse({
+      op: "start",
+      id: bank.id,
+      revision: 0,
+      settings: { ...settings, mode, feedback },
+    });
+  assert.deepEqual(start("continuous"), start("all", "deferred"));
+  assert.deepEqual(start("random"), start("random", "immediate"));
+  assert.throws(() => start("range", "invalid"));
 });
 
 test("Only admins can change page size, and cannot restore or demote a published edition", async () => {

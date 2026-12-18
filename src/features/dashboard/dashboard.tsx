@@ -65,17 +65,13 @@ export function Dashboard() {
   }
   return (
     <div className="dashboard" data-paged>
-      <h1>Tìm bộ đề cho chứng chỉ của bạn</h1>
-      <div className="line spread wrap heading">
-        <div>
-          <h2>Danh sách chứng chỉ</h2>
-          <small>{visible.length} chứng chỉ</small>
-        </div>
+      <section className="catalog-banner">
+        <h1>Hôm nay bạn muốn ôn gì?</h1>
         <div className="line search">
           <Search />
           <input
             aria-label="Tìm chứng chỉ"
-            placeholder="Bạn muốn tìm chứng chỉ nào?"
+            placeholder="Tìm theo tên, mã chứng chỉ hoặc vai trò"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -85,48 +81,55 @@ export function Dashboard() {
             </button>
           )}
         </div>
+      </section>
+      <div className="line heading">
+        <h2>Danh sách chứng chỉ</h2>
+        <span aria-live="polite">{visible.length}</span>
       </div>
-      {filters(
-        "Vai trò",
-        all.flatMap((c) => c.roles ?? []),
-        role,
-        choose,
-      )}
-      {filters(
-        "Nhà cung cấp",
-        all.map((c) => c.provider ?? ""),
-        provider,
-        select,
-      )}
-      <div className="catalog-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <div className="filters">
+        {filters(
+          "Vai trò",
+          all.flatMap((c) => c.roles ?? []),
+          role,
+          choose,
+        )}
+        {filters(
+          "Nhà cung cấp",
+          all.map((c) => c.provider ?? ""),
+          provider,
+          select,
+        )}
+      </div>
+      <div className="catalog-grid">
         {page.rows.map((c) => {
           const done = c.ids.filter(
             (n) => c.study.last[n] !== undefined,
           ).length;
           return (
-            <article key={c.id} className="card flex flex-col">
+            <article key={c.id} className="card">
               <div className="line course-title">
                 <CertificateLogo logo={c.logo} />
-                <div>
+                <div className="grow">
                   <small>
                     {[c.provider, c.code].filter(Boolean).join(" · ")}
                   </small>
                   <h3>{c.title}</h3>
                 </div>
               </div>
-              <div className="grow" />
-              <div className="line spread">
+              <div className="line spread course-count">
                 <b className="line">
                   <BookOpenText />
                   {c.ids.length} câu hỏi
                 </b>
                 <small>
-                  Đã làm {Number(((done / c.ids.length) * 100).toFixed(1))}%
+                  Đã làm {done}/{c.ids.length}
                 </small>
               </div>
               <progress value={done} max={c.ids.length} aria-label="Tiến độ" />
               <Link className={buttonVariants()} href={"/certificates/" + c.id}>
-                {done ? "Tiếp tục ôn luyện" : "Bắt đầu ôn luyện"}
+                {done || (c.study.runs[0] && !c.study.runs[0].ended)
+                  ? "Tiếp tục ôn luyện"
+                  : "Bắt đầu ôn luyện"}
                 <ArrowRight />
               </Link>
             </article>

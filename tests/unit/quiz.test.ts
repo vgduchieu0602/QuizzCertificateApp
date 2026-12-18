@@ -22,6 +22,7 @@ const bank: Edition = {
 
 const settings: Settings = {
   mode: "all",
+  feedback: "immediate",
   from: 1,
   to: 2,
   count: 1,
@@ -34,7 +35,7 @@ test("SAAC03 imports without losing any question or option content", () => {
   assert.equal(saa.questions.flatMap((q) => q.options).length, 1558);
   assert.deepEqual(documentOf(saa), original);
 });
-test("The seven modes work with nonsequential IDs", () => {
+test("The six question groups work with nonsequential IDs", () => {
   const ids = [3, 17, 12, 9],
     s = emptyStudy();
   s.last = { 3: true, 17: false };
@@ -42,7 +43,6 @@ test("The seven modes work with nonsequential IDs", () => {
   const run = (mode: Settings["mode"]) =>
     orderFor(ids, s, { ...settings, mode });
   assert.deepEqual(run("all"), ids);
-  assert.deepEqual(run("continuous"), ids);
   assert.deepEqual(run("range"), [3, 17]);
   assert.deepEqual(run("todo"), [12, 9]);
   assert.deepEqual(run("marked"), [12]);
@@ -58,7 +58,7 @@ test("Keyword occurrence, private highlights and reveal only after grading", () 
   assert.equal(grade(q, ["A", "B"]).ok, false);
   assert.throws(() => grade(q, ["C", "C"]));
   assert.equal(JSON.stringify(reveal(q)).includes("keywords"), false);
-  assert.equal(reveal(q, grade(q, ["C", "A"])).solution, q);
+  assert.equal(reveal(q, true).solution, q);
   assert.deepEqual(
     keywordRanges("a b a", [{ text: "a", occurrence: 2, kind: "incorrect" }]),
     [{ start: 4, end: 5, color: "incorrect" }],

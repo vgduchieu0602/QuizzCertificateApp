@@ -1,7 +1,25 @@
 import type { PracticeRepository } from "../ports/practice_repository.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Invalid, stale } from "../../shared/domain/error.ts";
-import { type Study, emptyJournal } from "../../domain.ts";
+import { type Run, type Study, emptyJournal, modes } from "../../domain.ts";
+
+// The existing mode column is text. Keep earlier sessions readable without
+// rewriting their history or requiring a database upgrade.
+type StoredRun = Omit<Run, "mode" | "feedback"> & { mode: string };
+function readRun({ mode: stored, ...run }: StoredRun): Run {
+  const legacy = stored === "continuous";
+  const mode = legacy ? "all" : stored.replace(/:deferred$/, "");
+  if (!Object.hasOwn(modes, mode))
+    throw new Invalid("Chế độ luyện tập không hợp lệ.");
+  return {
+    ...run,
+    mode: mode as Run["mode"],
+    feedback: legacy || stored.endsWith(":deferred") ? "deferred" : "immediate",
+  };
+}
+function storeRun({ mode, feedback, ...run }: Run): StoredRun {
+  return { ...run, mode: feedback === "deferred" ? mode + ":deferred" : mode };
+}
 export function practiceRepository(db: SupabaseClient): PracticeRepository {
   return {
     async studies(owner, id) {
@@ -21,7 +39,7 @@ export function practiceRepository(db: SupabaseClient): PracticeRepository {
         map[r.course] = {
           revision: r.revision,
           last: r.last ?? {},
-          runs: r.runs ?? [],
+          runs: (r.runs ?? []).map(readRun),
           entries: {},
         };
       for (const j of journals) {
@@ -40,7 +58,7 @@ export function practiceRepository(db: SupabaseClient): PracticeRepository {
     async save(owner, id, s, n) {
       const payload = n
         ? { revision: s.revision, entries: { [n]: s.entries[n] } }
-        : { ...s, runs: s.runs.slice(0, 2), entries: {} };
+        : { ...s, runs: s.runs.slice(0, 2).map(storeRun), entries: {} };
       const { error } = await db.rpc(n ? "quiz_commit" : "quiz_save_runs", {
         uid: owner,
         cid: id,

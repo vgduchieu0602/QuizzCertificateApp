@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import {
   keywordRanges,
+  feedbackLabels,
+  modes,
   emptyJournal,
   totals,
   type Course,
@@ -112,6 +114,41 @@ function Text({
     </span>
   );
 }
+function Modal({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: React.ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      className="modal card"
+      aria-label={title}
+      onCancel={close}
+    >
+      <div className="stack">
+        <div className="line spread">
+          <h2>{title}</h2>
+          <button aria-label="Đóng" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
 export type View = {
   runId: string;
   index: number;
@@ -126,7 +163,7 @@ type Props = {
   back: () => void;
   go: (index: number) => void;
   answer: (sel: string[]) => void;
-  finish: (hasUnsavedSelection: boolean) => void;
+  finish: () => void;
   flag: () => void;
   onlyFlags: boolean;
   filterFlags: (value: boolean) => void;
@@ -151,7 +188,7 @@ export function Practice({
     a = r.answers[q.n],
     t = totals(r),
     review = !!r.ended,
-    continuous = r.mode === "continuous",
+    deferred = r.feedback === "deferred",
     confirmed = r.pending?.[q.n],
     flags = new Set(r.flags),
     flagged = flags.has(q.n),
@@ -159,6 +196,7 @@ export function Practice({
   const entry = c.study.entries[q.n] ?? emptyJournal();
   const [pen, togglePen] = useState(false),
     [notes, toggleNotes] = useState(false),
+    [submitting, setSubmitting] = useState(false),
     [draft, setDraft] = useState(entry.note),
     [selection, pick] = useState<string[]>(confirmed ?? []);
   const unchanged =
@@ -180,7 +218,7 @@ export function Practice({
   );
   const navigator = (
     <>
-      {continuous && (
+      {deferred && (!review || flags.size > 0) && (
         <div className="line flag-actions">
           {!review && (
             <button
@@ -213,7 +251,9 @@ export function Practice({
               : "Sai"
             : completed
               ? "Đã làm"
-              : "Chưa làm";
+              : review
+                ? "Bỏ qua"
+                : "Chưa làm";
           const label =
             "Câu " +
             (i + 1) +
@@ -236,7 +276,7 @@ export function Practice({
                   : completed
                     ? "completed"
                     : "",
-                c.study.entries[id]?.marked && !continuous ? "flag" : "",
+                c.study.entries[id]?.marked && !deferred ? "flag" : "",
               ].join(" ")}
               onClick={() => go(i)}
             >
@@ -251,7 +291,11 @@ export function Practice({
       {page.controls}
     </>
   );
-  const submit = () => finish(!unchanged && !!(confirmed || selection.length));
+  const unsaved = !a && !unchanged && !!(confirmed || selection.length);
+  function submit() {
+    if (review || (!deferred && !t.skip)) finish();
+    else setSubmitting(true);
+  }
   const next = () => (end ? submit() : go(index + 1));
   function choose(k: string) {
     if (locked || pen) return;
@@ -264,6 +308,7 @@ export function Practice({
       if (
         (e.target as HTMLElement).closest("select") ||
         notes ||
+        submitting ||
         busy ||
         v.results ||
         e.ctrlKey ||
@@ -325,20 +370,36 @@ export function Practice({
   }
   if (v.results)
     return (
-      <section className="card stack" data-paged>
-        <small>{c.title}</small>
-        <h1>Kết quả luyện tập</h1>
-        <h2>
-          {t.right}/{r.order.length} câu đúng
-        </h2>
-        <p>
-          {t.wrong} câu sai · {t.skip} câu bỏ qua
-        </p>
-        <button className="primary" onClick={back}>
-          Về trang luyện tập
-        </button>
+      <section className="card stack results" data-paged>
+        <div className="line wrap spread">
+          <div>
+            <small>{c.title}</small>
+            <h1>Kết quả luyện tập</h1>
+            <small>
+              {modes[r.mode]} · {feedbackLabels[r.feedback]}
+            </small>
+          </div>
+          <button className="soft" onClick={back}>
+            <ArrowLeft /> Về trang luyện tập
+          </button>
+        </div>
+        <div className="scores">
+          <div>
+            <strong className="positive">
+              {t.right}/{r.order.length}
+            </strong>
+            Câu đúng
+          </div>
+          <div>
+            <strong className="negative">{t.wrong}</strong>Câu sai
+          </div>
+          <div>
+            <strong>{t.skip}</strong>Bỏ qua
+          </div>
+        </div>
+        <h2>Xem lại từng câu</h2>
+        <small>Chọn số câu để xem đáp án và lời giải.</small>
         {navigator}
-        <small>Chọn số câu để xem lại bài làm.</small>
       </section>
     );
   return (
@@ -347,11 +408,18 @@ export function Practice({
         <button onClick={back}>
           <ArrowLeft /> {c.code || "Quay lại"}
         </button>
-        <b>
-          {review ? "Xem lại · " : ""}Câu {index + 1}/{r.order.length}
-        </b>
-        <button disabled={busy} onClick={submit}>
-          {review ? "Kết quả" : continuous ? "Nộp bài" : "Kết thúc"}
+        <div className="quiz-position">
+          <b>
+            Câu {index + 1}/{r.order.length}
+          </b>
+          <small>
+            {review
+              ? "Xem lại"
+              : "Đáp án " + feedbackLabels[r.feedback].toLowerCase()}
+          </small>
+        </div>
+        <button className="soft" disabled={busy} onClick={submit}>
+          {review ? "Kết quả" : deferred ? "Nộp bài" : "Kết thúc"}
         </button>
       </div>
       <progress aria-label="Số câu đã làm" value={done} max={r.order.length} />
@@ -360,7 +428,7 @@ export function Practice({
           <section className={"card stack " + (pen ? "pen" : "")}>
             <div className="line wrap toolbar">
               <b className="grow">#{q.number ?? q.n}</b>
-              {continuous && !review && (
+              {deferred && !review && (
                 <button
                   aria-label={flagged ? "Bỏ cờ" : "Cắm cờ"}
                   className={"mobile-flag " + (flagged ? "yellow" : "")}
@@ -459,6 +527,11 @@ export function Practice({
                   : "Xác nhận lại để lưu thay đổi."}
               </small>
             )}
+            {review && !a && q.solution && (
+              <div className="verdict skipped">
+                Đã bỏ qua · Đáp án {q.solution.answer.join(", ")}
+              </div>
+            )}
             {a && (
               <div role="status" className={"verdict " + (a.ok ? "yes" : "no")}>
                 {a.ok
@@ -475,7 +548,7 @@ export function Practice({
                   key={o.k}
                   className={
                     "option line " +
-                    (a
+                    (q.solution
                       ? right
                         ? "yes"
                         : chosen
@@ -501,7 +574,7 @@ export function Practice({
                       solution?.keywords,
                       right ? "correct" : "incorrect",
                     )}
-                    {a && (
+                    {q.solution && (
                       <small className={right ? "positive" : "negative"}>
                         {right ? "✓ Đúng" : "✕ Sai"}
                         {chosen ? " · Bạn đã chọn" : ""}
@@ -565,7 +638,7 @@ export function Practice({
             ) : (
               <button disabled={busy} className="primary" onClick={next}>
                 {end
-                  ? continuous && !review
+                  ? deferred && !review
                     ? "Nộp bài"
                     : "Kết quả"
                   : "Câu tiếp"}
@@ -577,7 +650,7 @@ export function Practice({
         <aside className="card stack navigator" data-paged>
           <h2>Danh sách câu hỏi</h2>
           <div className="line spread" aria-live="polite">
-            {continuous && !review ? (
+            {deferred && !review ? (
               <b>{done} đã làm</b>
             ) : (
               <>
@@ -598,41 +671,88 @@ export function Practice({
           )}
         </aside>
       </div>
+      {submitting && (
+        <Modal
+          title={deferred ? "Nộp bài luyện tập?" : "Kết thúc phiên học?"}
+          close={() => setSubmitting(false)}
+        >
+          <p>
+            Bạn đã xác nhận{" "}
+            <b>
+              {done}/{r.order.length} câu
+            </b>
+            .{" "}
+            {deferred &&
+              "Sau khi nộp, bạn có thể xem lời giải nhưng không thể sửa bài."}
+          </p>
+          <progress
+            aria-label="Số câu đã xác nhận"
+            value={done}
+            max={r.order.length}
+          />
+          {(t.skip > 0 || flags.size > 0 || unsaved) && (
+            <div className="submission-details">
+              {unsaved && (
+                <p>
+                  Thay đổi chưa xác nhận ở câu {index + 1} sẽ không được lưu.
+                </p>
+              )}
+              {t.skip > 0 && (
+                <p>{t.skip} câu chưa xác nhận sẽ được tính là bỏ qua.</p>
+              )}
+              {flags.size > 0 && (
+                <p className="line">
+                  <Flag />
+                  {flags.size} câu đã cắm cờ.
+                </p>
+              )}
+            </div>
+          )}
+          <div className="line wrap spread">
+            <button onClick={() => setSubmitting(false)}>Quay lại</button>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => {
+                setSubmitting(false);
+                finish();
+              }}
+            >
+              {deferred ? "Xác nhận nộp bài" : "Xem kết quả"}
+            </button>
+          </div>
+        </Modal>
+      )}
       {notes && (
-        <div className="overlay">
-          <section role="dialog" className="modal card stack">
-            <div className="line spread">
-              <h2>Ghi chú riêng · #{q.number ?? q.n}</h2>
-              <button aria-label="Đóng" onClick={() => toggleNotes(false)}>
-                <X />
-              </button>
-            </div>
-            <textarea
-              autoFocus
-              rows={7}
-              value={draft}
-              placeholder="Viết điều bạn muốn nhớ…"
-              maxLength={10000}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <div className="line spread">
-              <button disabled={busy} onClick={() => toggleNotes(false)}>
-                Hủy
-              </button>
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={async () => {
-                  if (await save({ ...entry, note: draft.trim() }))
-                    toggleNotes(false);
-                }}
-              >
-                <Check />
-                {entry.note && !draft.trim() ? "Xóa ghi chú" : "Lưu ghi chú"}
-              </button>
-            </div>
-          </section>
-        </div>
+        <Modal
+          title={"Ghi chú riêng · #" + (q.number ?? q.n)}
+          close={() => toggleNotes(false)}
+        >
+          <textarea
+            autoFocus
+            rows={7}
+            value={draft}
+            placeholder="Viết điều bạn muốn nhớ…"
+            maxLength={10000}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <div className="line spread">
+            <button disabled={busy} onClick={() => toggleNotes(false)}>
+              Hủy
+            </button>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={async () => {
+                if (await save({ ...entry, note: draft.trim() }))
+                  toggleNotes(false);
+              }}
+            >
+              <Check />
+              {entry.note && !draft.trim() ? "Xóa ghi chú" : "Lưu ghi chú"}
+            </button>
+          </div>
+        </Modal>
       )}
     </>
   );

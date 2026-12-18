@@ -39,8 +39,11 @@ function useOpen() {
 }
 export function Setup() {
   const { certificateId } = useParams<{ certificateId: string }>();
-  const { courses } = useWorkspace(),
+  const { courses, selectCourse } = useWorkspace(),
     c = courses.find((b) => b.id === certificateId);
+  useEffect(() => {
+    selectCourse(certificateId);
+  }, [selectCourse, certificateId]);
   const { router, open, error, fail, lock, refresh } = useOpen();
   return (
     <>
@@ -83,12 +86,11 @@ export function Setup() {
   );
 }
 export function Library() {
-  const { courses } = useWorkspace(),
+  const { courses, selectedCourse, selectCourse } = useWorkspace(),
     { open, error } = useOpen();
-  const [id, set] = useState(""),
-    path = usePathname();
+  const path = usePathname();
   const items = courses.filter((b) => b.ids.length || b.study.runs.length);
-  const c = items.find((b) => b.id === id) ?? items[0];
+  const c = items.find((b) => b.id === selectedCourse) ?? items[0];
   if (!c) return <p>Chưa có chứng chỉ.</p>;
   return (
     <>
@@ -97,7 +99,7 @@ export function Library() {
         className="courseSelect"
         aria-label="Chứng chỉ"
         value={c.id}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => selectCourse(e.target.value)}
       >
         {items.map((a) => (
           <option key={a.id} value={a.id}>
@@ -116,8 +118,12 @@ export function Library() {
 }
 export function Session() {
   const { sessionId } = useParams<{ sessionId: string }>();
-  const { courses } = useWorkspace();
+  const { courses, selectCourse } = useWorkspace();
   const c = courses.find((b) => b.study.runs.some((r) => r.id === sessionId));
+  const id = c?.id;
+  useEffect(() => {
+    if (id) selectCourse(id);
+  }, [selectCourse, id]);
   return c ? (
     <Active key={sessionId} course={c} sessionId={sessionId} />
   ) : (
@@ -177,10 +183,10 @@ function Active({ course, sessionId }: { course: Course; sessionId: string }) {
       if (
         command.op === "move" ||
         command.op === "show" ||
-        answered?.mode === "continuous"
+        answered?.feedback === "deferred"
       )
         window.scrollTo(0, 0);
-      if (answered && answered.mode !== "continuous")
+      if (answered?.feedback === "immediate")
         requestAnimationFrame(() =>
           document
             .querySelector(".verdict")
@@ -229,26 +235,9 @@ function Active({ course, sessionId }: { course: Course; sessionId: string }) {
             );
         }}
         answer={(sel) => act({ op: "answer", ...cursor, sel })}
-        finish={(hasUnsavedSelection) => {
+        finish={() => {
           if (run.ended) router.push("/practice/" + runId + "/result");
-          else if (
-            run.mode === "continuous"
-              ? confirm(
-                  (hasUnsavedSelection
-                    ? "Thay đổi chưa xác nhận ở câu này sẽ không được lưu.\n"
-                    : "") +
-                    "Nộp bài? Đã xác nhận " +
-                    Object.keys(run.pending ?? {}).length +
-                    "/" +
-                    run.order.length +
-                    " câu · " +
-                    (run.flags?.length ?? 0) +
-                    " câu cắm cờ. Câu chưa xác nhận sẽ được tính là bỏ qua.",
-                )
-              : Object.keys(run.answers).length === run.order.length ||
-                confirm("Kết thúc phiên? Các câu chưa làm được tính là bỏ qua.")
-          )
-            void act({ op: "finish", ...cursor });
+          else void act({ op: "finish", ...cursor });
         }}
         save={(entry) =>
           act({

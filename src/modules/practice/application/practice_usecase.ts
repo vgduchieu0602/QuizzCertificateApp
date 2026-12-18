@@ -31,7 +31,7 @@ export async function play(
     show: (
       bank: Edition,
       n: number,
-      answer?: Answer,
+      includeSolution?: boolean,
     ) => Promise<VisibleQuestion>;
   },
   attempts: { record: (run: Run, s: Study, n: number, a: Answer) => void },
@@ -49,7 +49,7 @@ export async function play(
     await db.save(actor.id, id, study);
   }
   async function finish(run: Run, ended: string, edition?: Edition) {
-    if (run.mode === "continuous") {
+    if (run.feedback === "deferred") {
       const bank = edition ?? (await catalog.edition(c.id, run.version));
       requireThat(bank, "Không tìm thấy bộ đề của phiên.");
       const questions = new Map(bank.questions.map((q) => [q.n, q]));
@@ -81,6 +81,7 @@ export async function play(
       version: bank.version,
       started,
       mode: c.settings.mode,
+      feedback: c.settings.feedback,
       order,
       index: 0,
       answers: {},
@@ -104,7 +105,7 @@ export async function play(
         !run.answers[q.n] && c.index === run.index,
         "Câu đã được chấm hoặc đã chuyển câu.",
       );
-      if (run.mode === "continuous") {
+      if (run.feedback === "deferred") {
         validateSelection(q, c.sel);
         (run.pending ??= {})[q.n] = c.sel;
         if (index + 1 < run.order.length) index++;
@@ -114,7 +115,7 @@ export async function play(
     }
     if (c.op === "flag") {
       requireThat(
-        run.mode === "continuous" && index === run.index,
+        run.feedback === "deferred" && index === run.index,
         "Không thể cắm cờ cho câu này.",
       );
       const flags = new Set(run.flags);
@@ -131,7 +132,8 @@ export async function play(
     question: await questions.show(
       bank!,
       run.order[index],
-      run.answers[run.order[index]],
+      !!run.ended ||
+        (run.feedback === "immediate" && !!run.answers[run.order[index]]),
     ),
   };
 }

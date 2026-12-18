@@ -4,7 +4,7 @@
 
 ![Danh sách chứng chỉ của học viên](docs/images/dashboard.png)
 
-**Đăng nhập → Chọn chứng chỉ → Chọn một trong bảy chế độ → Làm bài → Xác nhận.** Với **Làm một mạch**, bạn có thể cắm cờ và xem lại trước khi nộp. Các chế độ khác hiện lời giải ngay sau khi xác nhận. Dashboard chỉ hiện chứng chỉ đã phát hành và có câu hỏi.
+**Đăng nhập → Chọn chứng chỉ → Chọn thời điểm xem đáp án → Chọn nhóm câu hỏi → Bắt đầu luyện tập.** Với **Sau mỗi câu**, bạn thấy đáp án và lời giải ngay khi xác nhận. Với **Sau khi nộp bài**, bạn có thể sửa lựa chọn và cắm cờ trước khi nộp. Cả hai cách đều áp dụng cho sáu nhóm câu hỏi.
 
 ## Tôi muốn làm gì?
 

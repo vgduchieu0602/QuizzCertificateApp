@@ -25,7 +25,7 @@ export function Users() {
   }, []);
   const page = usePagination(items);
   return (
-    <section className="card stack" data-paged>
+    <section className="card stack members" data-paged>
       <Link href="/admin">← Quản lý chứng chỉ</Link>
       <h1>Thành viên</h1>
       <p>

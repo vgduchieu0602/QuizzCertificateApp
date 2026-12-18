@@ -1,4 +1,4 @@
-import type { Mode, Settings } from "./practice_mode.ts";
+import type { Mode, Settings, Feedback } from "./practice_mode.ts";
 import type { Answer } from "./attempt.ts";
 import type { Stroke } from "../../highlight/domain/highlight.ts";
 import type { Note } from "../../note/domain/note.ts";
@@ -10,6 +10,7 @@ export type Run = {
   id: string;
   version: number;
   mode: Mode;
+  feedback: Feedback;
   order: number[];
   index: number;
   answers: Record<number, Answer>;

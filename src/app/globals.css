@@ -3,38 +3,43 @@
 }
 :root {
   color-scheme: light;
-  --bg: #f7f8fc;
-  --paper: white;
-  --ink: #202340;
-  --sub: #636b86;
-  --rule: #e4e6f0;
-  --blue: #5b49db;
-  --tint: #f1efff;
-  --green: #068364;
-  --red: #cc3a54;
-  --hero: #eceaff;
-  --shadow: 0 4px 16px #23205005, 0 1px 3px #24205606;
+  --bg: #f5f7fc;
+  --paper: #fff;
+  --ink: #16203d;
+  --sub: #596782;
+  --rule: #dfe5f0;
+  --blue: #454cc9;
+  --tint: #eff0ff;
+  --green: #087b5a;
+  --red: #c33550;
+  --hero: #e2eaff;
+  --shadow: 0 6px 24px -12px #24386320, 0 1px 3px #24386306;
+  --amber-bg: #fff4d1;
+  --amber: #845007;
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #1b2037;
-  --bg: #11152a;
+  --paper: #191f34;
+  --bg: #101528;
   --ink: #f4f3ff;
-  --sub: #b6bdd6;
-  --rule: #323952;
-  --blue: #b3a6ff;
-  --tint: #322f5a;
-  --green: #60dbb4;
-  --red: #ff8c97;
-  --hero: #282751;
-  --shadow: none;
+  --sub: #b1bbd5;
+  --rule: #343d5a;
+  --blue: #acb4ff;
+  --tint: #2c345f;
+  --green: #5fe1b9;
+  --red: #ff93a7;
+  --hero: #272e54;
+  --amber-bg: #45361b;
+  --amber: #ffd77a;
+  --shadow: 0 6px 20px -10px #04071940;
 }
 body {
   margin: 0;
   color: var(--ink);
   background: var(--bg);
   font:
-    15px/1.55 "Segoe UI",
+    15px/1.55 "Segoe UI Variable",
+    "Segoe UI",
     Arial,
     sans-serif;
   overflow-wrap: anywhere;
@@ -45,13 +50,13 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(26px, 2.6vw, 37px);
-  letter-spacing: -1.3px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  letter-spacing: -0.85px;
   line-height: 1.22;
 }
 h2 {
-  font-size: 21px;
-  letter-spacing: -0.6px;
+  font-size: 20px;
+  letter-spacing: -0.35px;
 }
 p {
   white-space: pre-wrap;
@@ -91,7 +96,7 @@ button,
     background 0.18s,
     color 0.18s;
 }
-button:enabled:hover,
+:where(button:enabled):hover,
 .button:hover,
 .link,
 .soft {
@@ -102,15 +107,23 @@ button:disabled {
   cursor: default;
   opacity: 0.5;
 }
-button.primary {
+button.primary,
+.course-link {
   padding: 12px 20px;
-  background: #5c49df;
+  background: linear-gradient(115deg, #5359dd, #4146c7);
   color: white;
-  box-shadow: 0 3px 9px #5a49df21;
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 4px 10px #333ca520;
 }
-button.primary:enabled:hover {
+button.primary:enabled:hover,
+.course-link:hover {
   color: white;
-  background: #4836ce;
+  background: #393dae;
+}
+button.negative:hover {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 9%, transparent);
 }
 button.full {
   width: 100%;
@@ -123,7 +136,7 @@ svg {
   flex: none;
   stroke-width: 1.9;
 }
-input:not([type="checkbox"], [type="radio"], [type="file"]),
+input:where(:not([type="checkbox"], [type="radio"], [type="file"])),
 textarea,
 select,
 .field,
@@ -153,6 +166,16 @@ select,
 .search:focus-within {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--sub);
+  opacity: 0.9;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  background: var(--paper);
 }
 textarea {
   display: block;
@@ -190,18 +213,38 @@ header {
 }
 header > .wrap,
 main {
-  width: min(1112px, 92%);
+  width: min(1160px, 92%);
   margin: auto;
 }
 main {
   padding: 30px 0 48px;
 }
 header > .wrap {
-  height: 74px;
-  gap: 48px;
+  min-height: 72px;
+  gap: 40px;
 }
-header > .wrap > button {
-  padding: 0;
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+header .brand {
+  color: var(--ink);
+}
+.back,
+nav a,
+.dropdown a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.back {
+  margin-bottom: 16px;
+  color: var(--sub);
+}
+.back:hover {
+  color: var(--blue);
 }
 .brand {
   font-size: 24px;
@@ -218,7 +261,7 @@ header > .wrap > button {
   border-radius: 12px;
 }
 .brand span {
-  background: linear-gradient(140deg, #9074ff, #5037d7);
+  background: linear-gradient(140deg, #777fff, #383bc2);
   color: white;
   box-shadow: 0 3px 5px #4632c221;
 }
@@ -227,20 +270,27 @@ header > .wrap > button {
   height: 26px;
 }
 nav {
-  height: 100%;
   display: flex;
-  gap: 28px;
+  align-items: center;
+  gap: 5px;
 }
-nav button {
+nav a,
+.dropdown a {
   color: var(--sub);
-  padding: 3px 2px 0;
-  border-radius: 0;
-  border-bottom: 3px solid transparent;
-  font-size: 15px;
+  padding: 10px 14px;
+  border-radius: 11px;
 }
-nav .active {
+nav a.active,
+nav a:hover,
+.dropdown a:hover {
+  background: var(--tint);
   color: var(--blue);
-  border-color: currentColor;
+}
+.username {
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .account {
   margin-left: auto;
@@ -258,7 +308,7 @@ nav .active {
 .signin {
   background: var(--paper);
   border: 1px solid var(--rule);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: var(--shadow);
   padding: 27px;
   min-width: 0;
@@ -267,13 +317,22 @@ nav .active {
   position: absolute;
   top: 55px;
   right: 0;
-  width: 260px;
+  width: min(295px, 90vw);
+  box-shadow: 0 16px 42px #101c4026;
   z-index: 6;
   gap: 5px;
   padding: 18px;
 }
+.dropdown b {
+  padding: 0 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
 .dropdown button {
-  margin-top: 12px;
+  justify-content: flex-start;
+  color: var(--red);
+  padding: 10px 14px;
 }
 .empty {
   max-width: 490px;
@@ -352,43 +411,34 @@ nav .active {
   min-height: 24px;
 }
 .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  background: linear-gradient(113deg, var(--tint), var(--hero));
-  border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--blue) 12%, transparent);
-  min-height: 218px;
-  padding: 28px 36px;
+  gap: 20px;
+  border-radius: 18px;
+  background: linear-gradient(106deg, var(--tint), var(--hero));
+  padding: 22px 28px;
+  border: 1px solid color-mix(in srgb, var(--blue) 14%, transparent);
 }
-.hero > div {
-  width: 65%;
-}
-.hero:after {
-  content: "";
-  position: absolute;
-  inset: 7px 0 6px 60%;
-  background: url(/study.svg) center/contain no-repeat;
-  z-index: -1;
+.hero > svg {
+  color: var(--blue);
+  width: 54px;
+  height: 54px;
 }
 .hero h1 {
-  margin: 13px 0;
-}
-.pill {
-  width: fit-content;
-  background: var(--paper);
-  border-radius: 24px;
-  padding: 7px 13px;
-  box-shadow: var(--shadow);
-}
-.pill svg:first-child {
-  color: var(--blue);
+  margin: 4px 0;
+  font-size: clamp(22px, 2.2vw, 29px);
 }
 .meta {
   color: var(--sub);
+  font-size: 14px;
   font-weight: 500;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.hero .meta:first-child {
+  color: var(--blue);
+  font-weight: 650;
+}
+.meta svg {
+  width: 16px;
 }
 .columns {
   display: grid;
@@ -398,24 +448,25 @@ nav .active {
   margin-top: 24px;
 }
 .resume {
-  margin-top: 20px;
-  padding: 15px 27px;
+  margin-top: 18px;
+  padding: 14px 24px;
+  border-left: 4px solid var(--blue);
 }
 .modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-  margin: 21px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 22px;
 }
 .mode {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 15px;
+  padding: 11px 14px;
   border-radius: 13px;
   border: 1px solid var(--rule);
   cursor: pointer;
-  min-height: 81px;
+  min-height: 70px;
   --accent: var(--blue);
 }
 .mode:has(:checked),
@@ -423,6 +474,9 @@ nav .active {
   border-color: var(--blue) !important;
   background: color-mix(in srgb, var(--tint) 65%, var(--paper));
   box-shadow: inset 0 0 0 0.55px var(--blue);
+}
+.mode:has(:checked) b {
+  color: var(--blue);
 }
 .mode:hover {
   border-color: var(--blue);
@@ -438,10 +492,10 @@ nav .active {
   height: 22px;
 }
 .random {
-  --accent: #9e4ae8;
+  --accent: light-dark(#9643cd, #d19bff);
 }
 .range {
-  --accent: #0c92bb;
+  --accent: light-dark(#087da1, #66d7fc);
 }
 .todo {
   --accent: var(--green);
@@ -452,10 +506,25 @@ nav .active {
 .marked {
   --accent: #df911a;
 }
-.mode.continuous {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: center;
+.feedback-options .mode {
+  display: block;
+  padding: 14px 16px;
+}
+.feedback-options svg {
+  color: var(--blue);
+  width: 22px;
+  height: 22px;
+}
+.feedback-options b {
+  display: block;
+  margin-top: 7px;
+  font-size: 16px;
+}
+.feedback-options small {
+  line-height: 1.45;
+}
+.setup h2 {
+  font-size: 18px;
 }
 .pagination {
   justify-content: center;
@@ -484,6 +553,29 @@ nav .active {
   background: var(--paper);
   padding: 7px;
 }
+.admin-course > .line {
+  color: var(--blue);
+  font-size: 13px;
+}
+.members form input {
+  flex: 1 1 240px;
+}
+.members .tile b {
+  flex: 1 1 190px;
+}
+.manager .search {
+  background: var(--paper);
+}
+.manager .tile {
+  line-height: 1.5;
+}
+.admin-heading h1 {
+  flex-basis: 235px;
+  font-size: clamp(23px, 2.4vw, 30px);
+}
+.manager .clamp {
+  font-size: 14px;
+}
 .certificate-logo {
   object-fit: contain;
   flex: none;
@@ -500,9 +592,8 @@ nav .active {
   width: 36px;
   height: 36px;
 }
-.pill .certificate-logo {
-  width: 26px;
-  height: 26px;
+.history-row {
+  padding: 8px;
 }
 .history-row > .grow {
   text-align: left;
@@ -515,9 +606,10 @@ nav .active {
   font-size: 13px;
   padding: 8px;
 }
-.numbers .completed {
-  color: white;
-  background: #356bcc;
+.numbers button.completed {
+  background: var(--tint);
+  color: var(--blue);
+  border-color: var(--blue);
 }
 .numbers .question-flag {
   position: absolute;
@@ -535,6 +627,7 @@ nav .active {
 }
 input[type="radio"],
 input[type="checkbox"] {
+  flex: none;
   width: 18px;
   height: 18px;
   margin: 0;
@@ -550,7 +643,7 @@ input[role="switch"] {
   padding: 3px;
 }
 input[role="switch"]:checked {
-  background: #6752e9;
+  background: #5056d6;
 }
 input[role="switch"]::after {
   content: "";
@@ -565,11 +658,11 @@ input[role="switch"]:checked::after {
 }
 .settings {
   font-weight: 500;
-  margin: 22px 0;
+  margin: 18px 0;
   font-size: 14px;
 }
 .settings input[type="number"] {
-  max-width: 100px;
+  width: min(90px, 23%);
   padding: 6px 10px;
 }
 .stats {
@@ -578,15 +671,15 @@ input[role="switch"]:checked::after {
 .chart {
   display: flex;
   align-items: center;
-  gap: 26px;
-  margin: 34px 0;
+  gap: 20px;
+  margin: 28px 0;
 }
-.ring {
+.progress-ring {
   flex: 0 0 43%;
   border-radius: 100%;
   padding: 4%;
 }
-.ring > div {
+.progress-ring > div {
   display: grid;
   place-content: center;
   aspect-ratio: 1;
@@ -594,8 +687,8 @@ input[role="switch"]:checked::after {
   background: var(--paper);
   border-radius: 100%;
 }
-.ring strong {
-  font-size: 27px;
+.progress-ring strong {
+  font-size: clamp(20px, 2vw, 26px);
   line-height: 1.2;
   letter-spacing: -1px;
 }
@@ -615,7 +708,7 @@ input[role="switch"]:checked::after {
   background: var(--red);
 }
 .chart .line:last-child i {
-  background: #c7cce0;
+  background: var(--rule);
 }
 .metrics,
 .reason {
@@ -678,25 +771,92 @@ details {
 summary {
   cursor: pointer;
 }
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #14133375;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  backdrop-filter: blur(3px);
-}
 .modal {
-  width: min(560px, 100%);
+  width: min(500px, 92%);
   max-height: 90dvh;
+  color: var(--ink);
   overflow: auto;
 }
-
-.quizhead {
-  margin-bottom: 12px;
+.modal::backdrop {
+  background: #0b133960;
+  backdrop-filter: blur(4px);
 }
+body:has(.modal[open]) {
+  overflow: hidden;
+}
+.submission-details {
+  padding: 14px;
+  border-radius: 12px;
+  color: var(--amber);
+  background: var(--amber-bg);
+  font-size: 14px;
+}
+.submission-details p + p {
+  margin-top: 8px;
+}
+.quizhead {
+  margin-bottom: 15px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.quizhead button:first-child {
+  justify-self: start;
+  min-width: 0;
+}
+.quizhead button:last-child {
+  justify-self: end;
+}
+.quiz-position {
+  text-align: center;
+  font-size: 17px;
+}
+.quiz-position small {
+  margin: 0;
+}
+.toolbar {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+  color: var(--sub);
+}
+.toolbar b {
+  color: var(--blue);
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.scores div {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--sub);
+  text-align: center;
+  font-size: 14px;
+}
+.scores strong {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(18px, 2.5vw, 27px);
+  font-variant-numeric: tabular-nums;
+}
+.scores .positive {
+  color: var(--green);
+}
+.scores .negative {
+  color: var(--red);
+}
+.results h2 + small {
+  margin-top: -14px;
+}
+.results h1 {
+  margin: 5px 0;
+}
+.skipped {
+  background: var(--bg);
+  color: var(--sub);
+}
+
 progress {
   width: 100%;
   height: 7px;
@@ -740,7 +900,8 @@ progress::-webkit-progress-value {
   border: 1px solid var(--rule);
   font-size: 13px;
 }
-.current {
+.numbers .current {
+  outline-offset: 1px;
   outline: 2px solid var(--blue);
 }
 .flag:after {
@@ -770,7 +931,10 @@ progress::-webkit-progress-value {
   align-items: flex-start;
   cursor: pointer;
 }
-.option:hover {
+.option:has(button:disabled) {
+  cursor: default;
+}
+.option:has(button:enabled):hover {
   border-color: var(--blue);
 }
 .option .grow {
@@ -780,10 +944,17 @@ progress::-webkit-progress-value {
   display: grid;
   place-items: center;
   padding: 4px;
+  flex: none;
   width: 31px;
+  height: 31px;
   background: var(--rule);
   opacity: 1;
   border-radius: 8px;
+}
+.option.yes button,
+.option.no button {
+  background: var(--tone);
+  color: var(--paper);
 }
 .picked button {
   background: var(--blue);
@@ -794,6 +965,7 @@ progress::-webkit-progress-value {
   margin-top: 10px;
 }
 .option p {
+  color: var(--sub);
   font-size: 14px;
 }
 .pen .prose,
@@ -805,8 +977,8 @@ progress::-webkit-progress-value {
 .penbar,
 .yellow,
 .note {
-  background: #fff3c8;
-  color: #664414;
+  background: var(--amber-bg);
+  color: var(--amber);
   border-radius: 12px;
 }
 .penbar {
@@ -843,6 +1015,7 @@ mark {
 .verdict {
   border-radius: 12px;
   padding: 13px;
+  scroll-margin-bottom: 96px;
   font-weight: 600;
   color: var(--tone);
 }
@@ -862,13 +1035,17 @@ mark {
   color: var(--tone);
 }
 .bottom {
-  position: sticky;
-  bottom: 0;
   margin-top: 16px;
   padding: 12px;
-  box-shadow: 0 -5px 18px #20234008;
+  box-shadow: 0 5px 24px #19264f14;
 }
 @media (max-width: 1040px) {
+  .username {
+    display: none;
+  }
+  nav a {
+    padding: 9px;
+  }
   .columns {
     gap: 15px;
     grid-template-columns: minmax(0, 1fr) 302px;
@@ -889,7 +1066,7 @@ mark {
     height: 36px;
   }
   nav {
-    gap: 16px;
+    gap: 2px;
   }
   header > .wrap {
     gap: 22px;
@@ -903,7 +1080,7 @@ mark {
     display: inline-flex;
   }
   .columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .navigator {
     position: static;
@@ -913,10 +1090,7 @@ mark {
     margin: 18px auto;
     gap: 34px;
   }
-  .hero {
-    min-height: 174px;
-    padding: 21px;
-  }
+
   .signin form,
   .intro {
     padding: 30px;
@@ -939,9 +1113,10 @@ mark {
     height: 48px;
     justify-content: space-between;
   }
-  nav button {
+  nav a {
     font-size: 14px;
     gap: 6px;
+    padding: 8px 10px;
   }
   .brand {
     font-size: 21px;
@@ -986,20 +1161,15 @@ mark {
   .signin form {
     gap: 18px;
   }
-  .hero > div {
-    width: 62%;
-  }
-  .hero:after {
-    inset: 12px -8% 12px 55%;
+  .hero {
+    padding: 18px;
+    gap: 14px;
   }
   .hero h1 {
-    font-size: 23px;
-    letter-spacing: -0.8px;
+    font-size: 21px;
   }
   .meta {
     font-size: 13px;
-    gap: 6px;
-    flex-wrap: wrap;
   }
   .manager h1 {
     min-width: 100%;
@@ -1022,25 +1192,132 @@ mark {
   }
 }
 @media (max-width: 540px) {
-  .mode.continuous {
-    padding-right: 40px;
+  .admin-heading {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .admin-heading h1 {
+    grid-column: 1/-1;
+  }
+  .admin-heading :is(button, .button) {
+    padding: 10px 4px;
+    font-size: 13px;
+    gap: 4px;
+    height: 100%;
+  }
+  .manager .admin-course {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+  }
+  .admin-course > .line {
+    grid-column: 2;
+    gap: 6px;
+  }
+  .members .tile b {
+    flex-basis: 100%;
+  }
+  .members form button {
+    width: 100%;
+  }
+  .page-settings .soft {
+    width: 100%;
+    background: var(--paper);
+  }
+  .manager .edit .tile .line {
+    flex-wrap: wrap;
+  }
+  nav a {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    padding: 6px 0;
+    white-space: nowrap;
+  }
+  nav {
+    height: 61px;
+  }
+  .feedback-options .mode {
+    padding: 12px;
+  }
+  .feedback-options b {
+    font-size: 14px;
+  }
+  .feedback-options small {
+    font-size: 12px;
+  }
+  .scores {
+    gap: 6px;
+  }
+  .scores div {
+    padding: 12px 2px;
+    font-size: 13px;
+  }
+  .history-row > .grow {
+    flex-wrap: wrap;
+    justify-content: start;
+    gap: 5px;
+  }
+  .history-row .grow span {
+    flex-basis: 100%;
+  }
+  .history-row > .grow > svg:first-child {
+    display: none;
+  }
+  .quiz-position {
+    font-size: 15px;
+  }
+  .quiz-position small {
+    font-size: 11px;
+  }
+  .quizhead {
+    gap: 4px;
+  }
+  .quizhead button:first-child {
+    padding-left: 0;
+  }
+  .quizhead button svg {
+    display: none;
+  }
+  .bottom button {
+    flex: none;
+  }
+  .bottom button.primary {
+    padding: 10px;
+  }
+  .chart {
+    gap: 16px;
+  }
+  .resume {
+    gap: 6px;
+  }
+  .resume button {
+    padding: 10px 6px;
+  }
+  .setup h2 {
+    font-size: 17px;
   }
   .card {
     padding: 16px;
     border-radius: 16px;
   }
   .hero {
-    padding: 16px;
-    min-height: 154px;
-    border-radius: 16px;
+    padding: 14px;
+    gap: 12px;
   }
-  .pill {
-    font-size: 12px;
-    padding: 6px 9px;
+  .hero img,
+  .hero > svg {
+    width: 44px;
+    height: 50px;
   }
   .hero h1 {
-    font-size: 21px;
-    margin: 10px 0;
+    font-size: 18px;
+    letter-spacing: -0.35px;
+  }
+  .meta {
+    font-size: 12px;
   }
   h2 {
     font-size: 19px;
@@ -1115,12 +1392,8 @@ mark {
   .quizhead button {
     padding: 6px;
   }
-  nav button {
-    font-size: 13px;
-  }
 }
 @media (max-width: 420px) {
-  nav svg,
   .bottom svg {
     display: none;
   }
@@ -1131,6 +1404,7 @@ mark {
     font-size: 20px;
   }
   .toolbar button {
+    padding: 6px 4px;
     font-size: 12px;
   }
 }

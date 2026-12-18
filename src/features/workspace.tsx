@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
 import {
   BookOpen,
   NotebookText,
@@ -21,6 +21,8 @@ type State = {
   actor: Actor;
   courses: Course[];
   pageSize: number;
+  selectedCourse: string;
+  selectCourse: (id: string) => void;
   refresh: () => Promise<void>;
 };
 const Context = createContext<State | null>(null);
@@ -38,11 +40,35 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     router = useRouter();
   const [actor, profile] = useState<Actor>(),
     [courses, list] = useState<Course[]>([]),
+    [selectedCourse, selectCourse] = useState(""),
     [pageSize, setPageSize] = useState(20),
     [user, login] = useState<string | null>(),
     [error, fail] = useState(""),
     [menu, toggle] = useState(false),
     [dark, theme] = useState(false);
+  const account = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    function outside(event: Event) {
+      if (!account.current?.contains(event.target as Node)) toggle(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        toggle(false);
+        account.current
+          ?.querySelector<HTMLButtonElement>("[aria-expanded]")
+          ?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
   useEffect(() => {
     theme(localStorage.getItem("quizlab-color") === "dark");
     if (!auth) {
@@ -117,6 +143,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   async function logout() {
     await auth?.signOut({ scope: "local" });
     profile(undefined);
+    selectCourse("");
     list([]);
     login(null);
     router.replace("/login");
@@ -138,13 +165,22 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       </main>
     );
   return (
-    <Context.Provider value={{ actor, courses, pageSize, refresh }}>
+    <Context.Provider
+      value={{
+        actor,
+        courses,
+        pageSize,
+        refresh,
+        selectedCourse,
+        selectCourse,
+      }}
+    >
       <header>
         <div className="wrap line">
           <Link href="/dashboard">
             <Brand />
           </Link>
-          <nav>
+          <nav aria-label="Điều hướng chính">
             {links.map(([url, title, I]) =>
               url === "/admin" && !actor.admin ? null : (
                 <Link
@@ -164,9 +200,13 @@ export function Workspace({ children }: { children: React.ReactNode }) {
               ),
             )}
           </nav>
-          <div className="line account">
+          <div className="line account" ref={account}>
             {themeButton}
-            <button aria-label="Tài khoản" onClick={() => toggle(!menu)}>
+            <button
+              aria-label="Tài khoản"
+              aria-expanded={menu}
+              onClick={() => toggle(!menu)}
+            >
               <span className="avatar">{actor.email[0].toUpperCase()}</span>
               <span className="username">{actor.email.split("@")[0]}</span>
               <ChevronDown />
@@ -174,8 +214,14 @@ export function Workspace({ children }: { children: React.ReactNode }) {
             {menu && (
               <div className="card dropdown stack">
                 <b>{actor.email}</b>
-                <Link href="/profile">Hồ sơ của tôi</Link>
-                {actor.admin && <Link href="/admin/users">Thành viên</Link>}
+                <Link href="/profile" onClick={() => toggle(false)}>
+                  <UserRound /> Hồ sơ của tôi
+                </Link>
+                {actor.admin && (
+                  <Link href="/admin/users" onClick={() => toggle(false)}>
+                    <Settings2 /> Thành viên
+                  </Link>
+                )}
                 <button onClick={logout}>
                   <LogOut />
                   Đăng xuất

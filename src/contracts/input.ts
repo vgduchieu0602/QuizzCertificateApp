@@ -103,15 +103,24 @@ export function parseBank(raw: unknown) {
 const base = { id };
 const write = { ...base, revision: idx };
 const run = { ...base, runId: z.string().uuid(), index: idx };
-const settings = z.object({
-  mode: z.enum(
-    Object.keys(modes) as [keyof typeof modes, ...(keyof typeof modes)[]],
-  ),
-  from: idx,
-  to: idx,
-  count: idx,
-  shuffle: z.boolean(),
-});
+const settings = z
+  .object({
+    mode: z
+      .enum(
+        Object.keys(modes) as [keyof typeof modes, ...(keyof typeof modes)[]],
+      )
+      .or(z.literal("continuous")),
+    feedback: z.enum(["immediate", "deferred"]).default("immediate"),
+    from: idx,
+    to: idx,
+    count: idx,
+    shuffle: z.boolean(),
+  })
+  .transform(({ mode, feedback, ...rest }) => ({
+    ...rest,
+    mode: mode === "continuous" ? ("all" as const) : mode,
+    feedback: mode === "continuous" ? ("deferred" as const) : feedback,
+  }));
 export const command = z.discriminatedUnion("op", [
   z.object({ op: z.literal("list") }),
   z.object({ op: z.literal("members") }),

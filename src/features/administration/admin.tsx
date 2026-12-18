@@ -346,7 +346,16 @@ function Admin({
     ) ?? [];
   const questions = usePagination(matches, query);
   const importing = usePagination(preview?.questions ?? []);
-  const catalog = usePagination(courses);
+  const [catalogQuery, setCatalogQuery] = useState("");
+  const catalog = usePagination(
+    courses.filter((c) =>
+      [c.title, c.id, c.provider, c.code]
+        .join(" ")
+        .toLowerCase()
+        .includes(catalogQuery.trim().toLowerCase()),
+    ),
+    catalogQuery,
+  );
   return (
     <section className="card stack manager" data-paged>
       {feedback && (
@@ -421,7 +430,7 @@ function Admin({
         <p>{busy ? "Đang tải bộ đề…" : "Không tìm thấy chứng chỉ."}</p>
       ) : !bank ? (
         <>
-          <div className="line wrap">
+          <div className="line wrap admin-heading">
             <h1 className="grow">Quản lý chứng chỉ</h1>
             <Link className="button" href="/admin/users">
               Thành viên
@@ -467,9 +476,20 @@ function Admin({
             </button>
             <small>Áp dụng cho tất cả người dùng · 1–100 mục</small>
           </form>
+          <label className="search line">
+            <Search />
+            <input
+              type="search"
+              placeholder="Tìm chứng chỉ theo tên hoặc mã"
+              aria-label="Tìm chứng chỉ"
+              value={catalogQuery}
+              onChange={(e) => setCatalogQuery(e.target.value)}
+            />
+          </label>
+          {!catalog.rows.length && <p>Không tìm thấy chứng chỉ.</p>}
           {catalog.rows.map((c) => (
             <button
-              className="line tile"
+              className="line tile admin-course"
               disabled={busy}
               key={c.id}
               onClick={() => router.push("/admin/certificates/" + c.id)}
@@ -486,8 +506,10 @@ function Admin({
                       : "Chưa có câu hỏi"}
                 </small>
               </span>
-              <Pencil />
-              Quản lý
+              <span className="line">
+                <Pencil />
+                Quản lý
+              </span>
             </button>
           ))}
           {catalog.controls}

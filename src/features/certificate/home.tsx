@@ -8,7 +8,7 @@ import {
   Bookmark,
   ChevronRight,
   Clock3,
-  Cloud,
+  Zap,
   Dices,
   FileStack,
   History,
@@ -23,9 +23,11 @@ import {
 } from "lucide-react";
 import {
   filtered,
+  feedbackLabels,
   modes,
   totals,
   type Settings,
+  type Feedback,
   type Course,
   type Mode,
   type Run,
@@ -37,7 +39,6 @@ const symbols = {
   todo: Clock3,
   wrong: XCircle,
   marked: Bookmark,
-  continuous: ListChecks,
 };
 type Props = {
   course: Course;
@@ -49,6 +50,7 @@ export function Home({ course: c, start, resume }: Props) {
     s = c.study,
     total = ids.length;
   const [mode, pick] = useState<Mode>("all"),
+    [feedback, setFeedback] = useState<Feedback>("immediate"),
     [qty, setQty] = useState(String(Math.min(20, total))),
     [from, setFrom] = useState("1"),
     [to, setTo] = useState(String(total)),
@@ -62,31 +64,27 @@ export function Home({ course: c, start, resume }: Props) {
   const active = session && !session.ended;
   return (
     <>
-      <section className="hero">
-        <div>
-          <span className="pill line">
-            {c.logo ? <CertificateLogo logo={c.logo} /> : <Cloud />}
-            {c.provider}
-          </span>
+      <section className="hero line">
+        <CertificateLogo logo={c.logo} />
+        <div className="grow">
+          <div className="meta line">
+            {[c.provider, c.code].filter(Boolean).join(" · ")}
+          </div>
           <h1>{c.title}</h1>
           <div className="line meta">
-            {c.code && (
-              <>
-                <span>{c.code}</span>·
-              </>
-            )}
             <BookOpen size={17} />
             {total} câu hỏi
           </div>
+          {c.description && <small>{c.description}</small>}
         </div>
       </section>
       {active && (
         <section className="card line resume">
           <div className="grow">
-            <b>Tiếp tục phiên đang học</b>
+            <b>Phiên đang học</b>
             <small>
-              {modes[session.mode]} · Câu {session.index + 1}/
-              {session.order.length}
+              {modes[session.mode]} · {feedbackLabels[session.feedback]} · Câu{" "}
+              {session.index + 1}/{session.order.length}
             </small>
           </div>
           <button className="soft" onClick={() => resume(session)}>
@@ -96,23 +94,61 @@ export function Home({ course: c, start, resume }: Props) {
       )}
       <div className="columns">
         <form
-          className="card"
+          className="card setup"
           onSubmit={(e) => {
             e.preventDefault();
             if (
               active &&
               !confirm(
-                session.mode === "continuous"
+                session.feedback === "deferred"
                   ? "Nộp các câu đã xác nhận và bắt đầu phiên mới?"
                   : "Lưu phiên hiện tại vào lịch sử và bắt đầu phiên mới?",
               )
             )
               return;
-            start({ mode, count: +qty, from: +from, to: +to, shuffle });
+            start({
+              mode,
+              feedback,
+              count: mode === "random" ? +qty : 1,
+              from: mode === "range" ? +from : 1,
+              to: mode === "range" ? +to : total,
+              shuffle,
+            });
           }}
         >
-          <h2>Chế độ luyện tập</h2>
-          <div className="modes">
+          <h2 id="feedback-title">Khi nào bạn muốn xem đáp án?</h2>
+          <div
+            className="modes feedback-options"
+            role="radiogroup"
+            aria-labelledby="feedback-title"
+          >
+            {(["immediate", "deferred"] as const).map((key) => (
+              <label key={key} className={"mode " + key}>
+                <span className="line spread">
+                  {key === "immediate" ? <Zap /> : <ListChecks />}
+                  <input
+                    type="radio"
+                    name="feedback"
+                    value={key}
+                    checked={feedback === key}
+                    onChange={() => setFeedback(key)}
+                  />
+                </span>
+                <b>{feedbackLabels[key]}</b>
+                <small>
+                  {key === "immediate"
+                    ? "Xem đúng, sai và lời giải ngay khi xác nhận."
+                    : "Cắm cờ, sửa lựa chọn và xem lời giải khi nộp."}
+                </small>
+              </label>
+            ))}
+          </div>
+          <h2 id="group-title">Chọn nhóm câu hỏi</h2>
+          <div
+            className="modes"
+            role="radiogroup"
+            aria-labelledby="group-title"
+          >
             {(Object.keys(modes) as Mode[]).map((key) => {
               const Icon = symbols[key];
               return (
@@ -123,18 +159,17 @@ export function Home({ course: c, start, resume }: Props) {
                   <span className="grow">
                     <b>{modes[key]}</b>
                     <small>
-                      {key === "continuous"
-                        ? "Tự chuyển câu sau khi xác nhận. Cắm cờ để xem lại, chấm điểm khi nộp bài."
-                        : key === "random"
-                          ? "Chọn số lượng câu"
-                          : key === "range"
-                            ? "Chọn từ câu đến câu"
-                            : filtered(ids, s, key).length + " câu"}
+                      {key === "random"
+                        ? "Chọn số lượng câu"
+                        : key === "range"
+                          ? "Chọn từ câu đến câu"
+                          : filtered(ids, s, key).length + " câu"}
                     </small>
                   </span>
                   <input
                     type="radio"
                     name="mode"
+                    value={key}
                     checked={mode === key}
                     onChange={() => pick(key)}
                   />
@@ -144,7 +179,7 @@ export function Home({ course: c, start, resume }: Props) {
           </div>
           {mode === "random" ? (
             <label className="line settings">
-              Số câu{" "}
+              Số câu
               <input
                 aria-label="Số câu"
                 type="number"
@@ -154,12 +189,13 @@ export function Home({ course: c, start, resume }: Props) {
                 value={qty}
                 onChange={(e) => setQty(e.target.value)}
               />
+              <small>Tối đa {total} câu</small>
             </label>
           ) : (
             <>
               {mode === "range" && (
                 <div className="line settings">
-                  Từ{" "}
+                  Từ câu
                   <input
                     aria-label="Từ câu"
                     type="number"
@@ -168,8 +204,8 @@ export function Home({ course: c, start, resume }: Props) {
                     required
                     value={from}
                     onChange={(e) => setFrom(e.target.value)}
-                  />{" "}
-                  đến{" "}
+                  />
+                  đến
                   <input
                     aria-label="Đến câu"
                     type="number"
@@ -206,7 +242,7 @@ export function Home({ course: c, start, resume }: Props) {
           <h2>Tiến độ ôn tập</h2>
           <div className="chart">
             <div
-              className="ring"
+              className="progress-ring"
               style={{
                 background:
                   "conic-gradient(var(--green) " +
@@ -331,7 +367,6 @@ export function Records({
   const history = usePagination(runs);
   return (
     <section className="card stack" data-paged>
-      <small>{c.title}</small>
       <div className="line wrap spread">
         <h1>{notebook ? "Sổ tay của tôi" : "Lịch sử luyện tập"}</h1>
         {!notebook && runs.length > 0 && (
@@ -409,11 +444,17 @@ export function Records({
                   <span className="grow">
                     {modes[r.mode]} · {r.order.length} câu
                     <small>
-                      {new Date(r.started).toLocaleString("vi-VN")} ·{" "}
-                      {r.mode === "continuous" && !r.ended
+                      {feedbackLabels[r.feedback]} ·{" "}
+                      {new Date(r.started).toLocaleString("vi-VN", {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                    </small>
+                    <small>
+                      {r.feedback === "deferred" && !r.ended
                         ? r.order.length - t.skip + " đã làm"
                         : t.right + " đúng · " + t.wrong + " sai"}{" "}
-                      · {t.skip} chưa làm
+                      · {t.skip} {r.ended ? "bỏ qua" : "chưa làm"}
                       {!!r.flags?.length && " · " + r.flags.length + " cờ"}
                     </small>
                   </span>

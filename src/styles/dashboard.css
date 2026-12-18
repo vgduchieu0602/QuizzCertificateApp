@@ -1,101 +1,71 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source("../");
-:root:not([data-theme="dark"]) {
-  --blue: #356bcc;
-  --tint: #ebf3ff;
-  --hero: #e4f1ff;
-  --ink: #142946;
-  --rule: #dbe4ee;
-  --bg: #f6f9fe;
-}
-body:has(.dashboard) {
-  min-height: 100vh;
-  background: linear-gradient(180deg, #e4f2fd 0%, #f5fbff 370px, #f8fbff);
-}
-[data-theme="dark"] body:has(.dashboard) {
-  background: linear-gradient(#192c4c, var(--bg) 450px);
-}
-a {
-  color: var(--blue);
-  text-decoration: none;
-}
-header > .wrap,
-main {
-  width: min(1360px, 93%);
-}
-main:not(:has(.dashboard)) {
-  max-width: 1112px;
-}
-body:has(.dashboard) header {
-  background: none;
-  border: 0;
-}
-header > .wrap {
-  gap: 30px;
-}
-header .brand {
-  color: var(--ink);
-}
-.brand span,
-button.primary {
-  background: linear-gradient(140deg, #548bf0, #3064ca);
-}
-nav {
-  align-items: center;
-  gap: 6px;
-}
-nav a,
-.back,
-.course-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-nav a {
-  color: var(--sub);
-  border-radius: 10px;
-  padding: 9px 13px;
-  font-size: 14px;
-}
-nav a.active,
-nav a:hover {
-  color: var(--blue);
-  background: var(--paper);
-  box-shadow: 0 2px 6px #3454870b;
-}
-.username {
-  max-width: 120px;
+
+.catalog-banner {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  border-radius: 22px;
+  padding: 42px 5%;
+  color: white;
+  background:
+    radial-gradient(ellipse at 88% 115%, #716de5, transparent 60%),
+    linear-gradient(114deg, #182860, #35369b 63%, #564ad2);
+  box-shadow: 0 10px 30px -16px #34319f66;
 }
-.back {
-  margin-bottom: 16px;
+.catalog-banner::before,
+.catalog-banner::after {
+  position: absolute;
+  content: "";
+  z-index: -1;
+}
+.catalog-banner::before {
+  inset: 0;
+  background: repeating-radial-gradient(
+    circle at 83% 60%,
+    transparent 0 49px,
+    #ffffff15 50px 51px
+  );
+  mask-image: linear-gradient(90deg, transparent 23%, black);
+}
+.catalog-banner::after {
+  inset: 0 2% 0 58%;
+  background: url(/study.svg) center / contain no-repeat;
 }
 .dashboard h1 {
-  text-align: center;
-  color: var(--blue);
-  font-size: clamp(27px, 2.5vw, 36px);
-  margin: 10px 0 46px;
-  letter-spacing: -1px;
-}
-.dashboard .heading {
-  margin-bottom: 24px;
-}
-.dashboard h2 {
-  font-size: 22px;
+  font-size: clamp(26px, 3vw, 36px);
+  margin-bottom: 22px;
 }
 .dashboard .search {
+  width: min(510px, 60%);
+  height: 52px;
   background: var(--paper);
-  width: min(432px, 100%);
-  height: 46px;
+  border-color: transparent;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px #0a103333;
+}
+.dashboard .search:focus-within {
+  outline-color: #b6caff;
+}
+.dashboard .heading {
+  margin: 32px 0 16px;
+}
+.heading span {
+  color: var(--blue);
+  background: var(--tint);
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 9px;
+  padding: 2px 10px;
+}
+.filters {
+  display: grid;
+  gap: 12px;
 }
 .filter-row {
   display: flex;
   gap: 12px;
   align-items: baseline;
-  margin: 13px 0;
 }
 .filter-row b {
   width: 135px;
@@ -106,37 +76,49 @@ nav a:hover {
 .filter-row svg {
   width: 17px;
 }
+.filter-row .wrap {
+  gap: 8px;
+}
 .chip {
   background: var(--paper);
   border: 1px solid var(--rule);
   color: var(--ink);
-  padding: 8px 18px;
+  padding: 7px 15px;
   border-radius: 999px;
   font-weight: 500;
+  font-size: 13px;
 }
 .chip.selected,
-.course-link {
-  background: #386dd1;
-  color: white;
-  border-color: transparent;
+.chip.selected:enabled:hover {
+  background: var(--tint);
+  color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 47%, transparent);
+  font-weight: 650;
 }
 .catalog-grid {
-  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 22px;
+  margin-top: 24px;
 }
 .catalog-grid .card {
-  padding: 22px;
-  border-radius: 17px;
-  box-shadow: 0 3px 12px #17335108;
-  transition: box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
 }
 .catalog-grid .card:hover {
-  box-shadow: 0 8px 26px #20386114;
+  border-color: color-mix(in srgb, var(--blue) 45%, var(--rule));
+  box-shadow: 0 10px 26px #20386114;
 }
 .course-title {
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 20px;
+  flex: 1;
+  gap: 18px;
+  padding-bottom: 22px;
   margin-bottom: 18px;
-  gap: 16px;
+  border-bottom: 1px solid var(--rule);
 }
 .course-title > svg {
   width: 52px;
@@ -144,14 +126,24 @@ nav a:hover {
   color: var(--blue);
 }
 .course-title h3 {
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.38;
   letter-spacing: -0.3px;
   margin: 4px 0 0;
 }
 .course-title small {
   color: var(--blue);
-  font-weight: 600;
+  font-weight: 650;
+  margin: 0;
+}
+.course-count {
+  font-size: 14px;
+}
+.course-count svg {
+  color: var(--sub);
+}
+.course-count small {
+  margin: 0;
 }
 .catalog-grid progress {
   margin: 12px 0 22px;
@@ -160,54 +152,71 @@ nav a:hover {
 .course-link {
   display: flex;
   justify-content: center;
-  padding: 12px;
+  align-items: center;
+  gap: 9px;
   font-size: 14px;
-  border-radius: 10px;
+  font-weight: 600;
+  border-radius: 11px;
 }
-.course-link:hover {
-  background: #2556ba;
-}
-@media (max-width: 980px) {
-  .username {
-    display: none;
-  }
-  nav a {
-    padding: 8px;
-  }
-  header > .wrap {
-    gap: 12px;
-  }
+.course-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
 }
 @media (max-width: 780px) {
-  nav a {
-    font-size: 13px;
-    padding: 8px 6px;
-    gap: 4px;
+  .catalog-banner {
+    padding: 28px 22px;
   }
   .dashboard h1 {
-    margin: 8px auto 28px;
+    max-width: 65%;
+  }
+  .catalog-banner::after {
+    inset: 0 -1% 40% 62%;
+  }
+  .dashboard .search {
+    width: 100%;
+    height: 46px;
+    font-size: 14px;
+  }
+  .dashboard .heading {
+    margin: 24px 0 12px;
   }
   .filter-row {
     flex-direction: column;
     gap: 7px;
   }
+  .catalog-grid {
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .course-title {
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 14px;
+  }
+  .course-title h3 {
+    font-size: 17px;
+  }
   .chip {
     padding: 6px 12px;
   }
-  .dashboard .search {
-    width: 100%;
+}
+@media (max-width: 420px) {
+  .catalog-banner {
+    padding: 20px 14px;
   }
-  .dashboard .heading {
+  .dashboard h1 {
+    font-size: 23px;
     margin-bottom: 16px;
   }
-  .dashboard h2 {
-    font-size: 19px;
+  .dashboard .search {
+    font-size: 13px;
+    padding: 10px;
+    gap: 6px;
   }
-  .catalog-grid {
-    margin-top: 20px;
+  .course-title img {
+    width: 48px;
+    height: 54px;
   }
-}
-.course-title img {
-  object-fit: contain;
-  flex: none;
 }

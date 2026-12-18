@@ -8,7 +8,7 @@
 2. Mở thư mục dự án có `package.json` và nhấp đúp **Start-MVP.cmd**. Lần đầu cần Internet. Giữ cửa sổ này mở.
 3. Chương trình cài thư viện còn thiếu, mở Supabase trong Docker, chuẩn bị các bảng, chuyển dữ liệu cũ nếu có, đồng bộ đề và chạy Next.js. Đợi **Ready** rồi mở [http://127.0.0.1:3133](http://127.0.0.1:3133).
 4. Trong thư mục dự án mở `.quizlab` rồi mở `accounts.json` bằng Notepad. Lấy cả hai trường email và password của **cùng một** tài khoản. Tài khoản learner dùng để học, admin có thêm mục Quản trị. Đăng xuất ở góc trên bên phải khi muốn đổi vai trò.
-5. Kiểm tra có thẻ **AWS Certified Solutions Architect – Associate**. Chọn thẻ để thấy bảy chế độ. Thử chọn Theo khoảng từ 1 đến 2, làm một câu và tải lại trang để kiểm tra dữ liệu còn lưu.
+5. Kiểm tra có thẻ **AWS Certified Solutions Architect – Associate**. Chọn thẻ để thấy hai thời điểm xem đáp án và sáu nhóm câu hỏi. Thử chọn Theo khoảng từ 1 đến 2, làm một câu và tải lại trang để kiểm tra dữ liệu còn lưu.
 
 Tài khoản được tạo ngẫu nhiên cho máy này. Tệp tài khoản chứa mật khẩu rõ, cần giữ kín. Không cần đăng ký dịch vụ Cloud để chạy cách này. Địa chỉ Supabase thử là `http://127.0.0.1:54321`. Tệp `.env.local` chứa cấu hình kết nối, không dùng để tra mật khẩu học viên.
 

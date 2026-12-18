@@ -1,4 +1,3 @@
-import type { Answer } from "../../practice/domain/attempt.ts";
 export type Keyword =
   | string
   | {
@@ -31,7 +30,7 @@ export type VisibleQuestion = Pick<
   Question,
   "n" | "number" | "images" | "stem" | "note" | "options"
 > & { count: number; solution?: Question };
-export function reveal(q: Question, answer?: Answer): VisibleQuestion {
+export function reveal(q: Question, includeSolution = false): VisibleQuestion {
   return {
     n: q.n,
     number: q.number,
@@ -40,7 +39,7 @@ export function reveal(q: Question, answer?: Answer): VisibleQuestion {
     note: q.note,
     count: q.answer.length,
     options: q.options.map(({ k, text }) => ({ k, text })),
-    solution: answer ? q : undefined,
+    solution: includeSolution ? q : undefined,
   };
 }
 export function keywordRanges(

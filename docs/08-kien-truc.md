@@ -4,7 +4,7 @@
 
 ## Theo dấu một thao tác
 
-Học viên bấm Xác nhận. Giao diện gửi mã phiên, vị trí câu và các lựa chọn tới Next.js. Máy chủ kiểm tra danh tính, quyền, chủ phiên và phiên bản. Phần nghiệp vụ chấm theo bản đề gắn với phiên. Kết quả và tiến độ được lưu cùng nhau. Trong chế độ Làm một mạch, máy chủ lưu lựa chọn chưa chấm và cờ bằng quiz_save_runs, chỉ chấm theo phiên bản gốc khi nộp. API trả lời giải và từ khóa sau khi chấm. quiz_delete_history kiểm tra chủ sở hữu cùng số phiên bản dữ liệu, xóa phiên và tính lại tiến độ trong một giao dịch.
+Học viên bấm Xác nhận. Giao diện gửi mã phiên, vị trí câu và các lựa chọn tới Next.js. Máy chủ kiểm tra danh tính, quyền, chủ phiên và phiên bản. Phần nghiệp vụ chấm theo bản đề gắn với phiên. Kết quả và tiến độ được lưu cùng nhau. Trong chế độ Sau khi nộp bài, máy chủ lưu lựa chọn chưa chấm và cờ bằng quiz_save_runs, chỉ chấm theo phiên bản gốc khi nộp. Sau khi nộp, học viên xem được cả lời giải cho câu bỏ qua. Adapter lưu hậu tố `:deferred` trong cột `mode` cho các phiên chấm cuối bài và đọc `continuous` cũ thành nhóm tất cả câu với chấm cuối bài. quiz_delete_history kiểm tra chủ sở hữu cùng số phiên bản dữ liệu, xóa phiên và tính lại tiến độ trong một giao dịch.
 
 ```text
 src/app/                       URL trang và API của Next.js
@@ -22,7 +22,7 @@ supabase/migrations/           Lược đồ PostgreSQL theo thứ tự
 tests/                         Kiểm thử tự động
 ```
 
-Các trang chính gồm `/login`, `/dashboard`, `/certificates/[certificateId]`, `/practice/[sessionId]`, `/practice/[sessionId]/result`, `/history`, `/notebook`, `/profile`, `/admin/certificates` và `/admin/users`. API tách thành certificates, practice, notebook, admin và users. Bộ đề gốc chỉ được đọc qua thao tác quản trị có quyền. API học viên loại đáp án, giải thích và từ khóa của câu chưa chấm.
+Các trang chính gồm `/login`, `/dashboard`, `/certificates/[certificateId]`, `/practice/[sessionId]`, `/practice/[sessionId]/result`, `/history`, `/notebook`, `/profile`, `/admin/certificates` và `/admin/users`. API tách thành certificates, practice, notebook, admin và users. Bộ đề gốc chỉ được đọc qua thao tác quản trị có quyền. API học viên loại đáp án, giải thích và từ khóa của câu chưa chấm khi phiên đang mở.
 
 ## Cấu trúc Hexagonal
 
@@ -52,7 +52,7 @@ src/modules/user/
 |---|---|
 | Màu sáng, tối, bố cục | src/app/globals.css và src/styles/dashboard.css |
 | Thẻ chứng chỉ, tìm kiếm, bộ lọc | src/features/dashboard/dashboard.tsx |
-| Bảy chế độ, điều kiện lọc | src/modules/practice/domain/practice_mode.ts và practice.ts |
+| Thời điểm xem đáp án và nhóm câu hỏi | src/modules/practice/domain/practice_mode.ts và practice.ts |
 | Màu từ khóa và nội dung sau chấm | src/modules/question/domain/question.ts và src/features/practice/practice.tsx |
 | Định dạng JSON | src/contracts/document.ts, src/contracts/input.ts, data/schemas và data/templates |
 | Lưu phiên bản, giữ id khi đảo thứ tự | src/modules/certificate/adapters/certificate_repository.ts |
