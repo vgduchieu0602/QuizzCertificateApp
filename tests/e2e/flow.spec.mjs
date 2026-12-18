@@ -44,7 +44,7 @@ test("QuizLab student and admin", async ({ page }) => {
         .from("question_progress")
         .select("ok")
         .eq("owner", learner.id)
-        .eq("course", "ace");
+        .eq("course", "SAAC03");
       if (error) throw error;
       return data.map((row) => row.ok);
     }
@@ -87,10 +87,10 @@ test("QuizLab student and admin", async ({ page }) => {
     await snap("main");
     await page.fill(".search input", "lorem-not-found");
     await page.getByText(/Không tìm thấy chứng chỉ/).waitFor();
-    await page.fill(".search input", "ACE");
-    await hit("Cloud Engineer");
-    await hit("Google Cloud");
-    await click(".course-link");
+    await page.fill(".search input", "SAA-C03");
+    await hit("Solutions Architect");
+    await hit("Amazon");
+    await click('a[href="/certificates/SAAC03"]');
     await el(".hero").waitFor();
     await snap("modes");
     assert.equal(await page.locator("nav a[href='/admin']").count(), 0);
@@ -142,13 +142,13 @@ test("QuizLab student and admin", async ({ page }) => {
     await hit("Bỏ qua");
     await page.waitForURL("**/result");
     await click("nav a[href='/notebook']");
-    await page.selectOption(".courseSelect", "ace");
+    await page.selectOption(".courseSelect", "SAAC03");
     await page.getByText("Ghi chú của học viên").first().waitFor();
     await click("nav a[href='/history']");
-    await page.selectOption(".courseSelect", "ace");
+    await page.selectOption(".courseSelect", "SAAC03");
     await page.getByText(/1 sai/).first().waitFor();
     await size(1280);
-    await page.goto(url + "/certificates/ace");
+    await page.goto(url + "/certificates/SAAC03");
     await click(".mode.continuous");
     await hit("Bắt đầu luyện tập");
     await hit("Cắm cờ");
@@ -180,7 +180,7 @@ test("QuizLab student and admin", async ({ page }) => {
     await click(".numbers button");
     await el(".verdict").waitFor();
     await click("nav a[href='/history']");
-    await page.selectOption(".courseSelect", "ace");
+    await page.selectOption(".courseSelect", "SAAC03");
     await page.locator(".history-row .negative").first().click();
     await page.waitForFunction(
       () => document.querySelectorAll(".history-row").length === 1,
@@ -191,10 +191,10 @@ test("QuizLab student and admin", async ({ page }) => {
     await page.getByText(/Chưa có phiên học/).waitFor();
     assert.deepEqual(await progress(), []);
     await page.reload();
-    await page.selectOption(".courseSelect", "ace");
+    await page.selectOption(".courseSelect", "SAAC03");
     await page.getByText(/Chưa có phiên học/).waitFor();
     await click("nav a[href='/notebook']");
-    await page.selectOption(".courseSelect", "ace");
+    await page.selectOption(".courseSelect", "SAAC03");
     await page.getByText("Ghi chú của học viên").first().waitFor();
     await hit("Chế độ tối");
     await click("nav a");
@@ -229,7 +229,7 @@ test("QuizLab student and admin", async ({ page }) => {
     await click("nav a[href='/admin']");
     await page
       .locator(".manager .tile")
-      .filter({ hasText: "Associate Cloud Engineer" })
+      .filter({ hasText: "AWS Certified Solutions Architect – Associate" })
       .click();
     await btn("Sửa câu 1").waitFor();
     await hit("Trang sau");
@@ -245,9 +245,12 @@ test("QuizLab student and admin", async ({ page }) => {
 
     await el(".manager form.edit").waitFor();
     await snap("create");
-    await page.fill('[placeholder="Associate Cloud Engineer"]', "Bộ kiểm thử");
-    await page.fill("[placeholder=ace]", id);
-    await page.fill("[placeholder=ACE]", id);
+    await page.fill(
+      '[placeholder="AWS Certified Solutions Architect – Associate"]',
+      "Bộ kiểm thử",
+    );
+    await page.fill("[placeholder=SAAC03]", id);
+    await page.fill("[placeholder=SAA-C03]", id);
     await page.locator(".manager form button.primary").click();
     await page.getByText("Thêm câu", { exact: true }).waitFor();
     const dl = page.waitForEvent("download");

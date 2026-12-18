@@ -1,6 +1,6 @@
 # 05 · Điền dữ liệu JSON
 
-[Trang chính](../README.md) · [Mẫu gồm câu chọn một và chọn nhiều](../data/templates/certificate.template.json) · [Bộ ACE](../data/certificates/ace.json) · [JSON Schema](../data/schemas/certificate.schema.json)
+[Trang chính](../README.md) · [Mẫu gồm câu chọn một và chọn nhiều](../data/templates/certificate.template.json) · [Bộ SAA-C03](../data/certificates/SAAC03.json) · [JSON Schema](../data/schemas/certificate.schema.json)
 
 ## Thêm khóa mới bằng một tệp JSON
 
@@ -9,9 +9,9 @@
 3. Lưu UTF-8. Có thể kiểm tra riêng file bằng `npm.cmd run data:validate -- az-900` trong thư mục dự án. Thay `az-900` bằng mã của bạn.
 4. Nếu Start-MVP đang chạy, đợi cửa sổ báo `az-900.json → Storage` rồi tải lại Dashboard. Nếu ứng dụng đang tắt, mở Docker Desktop và chạy Start-MVP. Tệp hợp lệ được lưu tự động vào Supabase cục bộ. Không cần tạo khóa trước trong Quản trị hoặc chạy SQL. Trên bản Vercel dùng Supabase Cloud, quản trị viên dùng **Nhập JSON → Xác nhận nhập**.
 
-## Bổ sung giải thích vào ACE
+## Bổ sung giải thích vào SAA-C03
 
-Mở `data/certificates/ace.json` bằng trình soạn thảo UTF-8. Tìm chính xác `"id": "ace-001"`. Trong câu này có nhiều trường cùng tên.
+Mở `data/certificates/SAAC03.json` bằng trình soạn thảo UTF-8. Tìm chính xác `"id": "ace-001"`. Mã câu giữ nguyên từ bộ Google Cloud cũ.
 
 | Vị trí | Ý nghĩa |
 |---|---|
@@ -21,7 +21,7 @@ Mở `data/certificates/ace.json` bằng trình soạn thảo UTF-8. Tìm chính
 | explanation cùng cấp với correctAnswers | Lời giải chung sau khi chấm |
 | note | Lưu ý công khai của người soạn, có thể thấy trước khi chấm. Không ghi đáp án ở đây |
 
-Ví dụ, ở câu ACE đầu tiên, có thể điền `["who has accessed data"]` vào keywords của đề và `["Data Access audit logs"]` vào keywords của A. Không thay cả câu bằng ví dụ bên dưới. Nếu chưa có giải thích, để `""`. Nếu chưa có từ khóa, để `[]`.
+Ví dụ, ở câu đầu tiên của tệp, có thể điền `["who has accessed data"]` vào keywords của đề và `["Data Access audit logs"]` vào keywords của A. Không thay cả câu bằng ví dụ bên dưới. Nếu chưa có giải thích, để `""`. Nếu chưa có từ khóa, để `[]`.
 
 Lưu tệp. Khi dùng Start-MVP, đợi cửa sổ báo đồng bộ thành công rồi **bắt đầu phiên mới**. Trên Cloud, nhập lại bằng Quản trị. Bấm Xác nhận để thấy lời giải. Phiên cũ luôn dùng bản lúc bắt đầu.
 

@@ -4,7 +4,9 @@
 
 ## Tôi đã có bộ đề hoàn chỉnh
 
-Đăng nhập tài khoản admin → **Quản trị**. Nếu đây là lần đầu thêm ACE trên Cloud, bấm **Nhập JSON** ngay tại danh sách, chọn [ace.json](../data/certificates/ace.json), kiểm tra đúng 387 câu rồi **Xác nhận nhập**. Nếu mã đã tồn tại, mở chứng chỉ đó trước khi nhập.
+Đăng nhập tài khoản admin → **Quản trị**. Nếu đây là lần đầu thêm SAA-C03 trên Cloud, bấm **Nhập JSON** ngay tại danh sách, chọn [SAAC03.json](../data/certificates/SAAC03.json), kiểm tra đúng 387 câu rồi **Xác nhận nhập**. Nếu mã đã tồn tại, mở chứng chỉ đó trước khi nhập.
+
+Tệp SAAC03 hiện giữ 387 câu Google Cloud từ bộ ACE cũ. Mã SAAC03 có tiến độ riêng. Tiến độ trước đây vẫn lưu theo mã ace.
 
 Tệp được lưu vào Storage của dự án đang kết nối. Về Chứng chỉ để kiểm tra. Học viên sẽ thấy ngay khi tải lại danh sách nếu bộ đề đã phát hành và có ít nhất một câu. Không cần sửa mã nguồn hoặc triển khai lại.
 

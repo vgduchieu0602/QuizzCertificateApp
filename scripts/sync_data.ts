@@ -66,7 +66,15 @@ async function sync({ skipInvalid = false } = {}) {
     process.argv[3] && !process.argv[3].startsWith("--")
       ? process.argv[3]
       : null;
-  const candidates = new Set([...files, ...catalog.map((c) => c.id + ".json")]);
+  // Keep historical ACE editions in Storage without recreating the renamed seed.
+  const skipLegacyAce =
+    !selected && files.includes("SAAC03.json") && !files.includes("ace.json");
+  const candidates = new Set([
+    ...files,
+    ...catalog
+      .filter((c) => !skipLegacyAce || c.id !== "ace")
+      .map((c) => c.id + ".json"),
+  ]);
   if (selected && !candidates.has(selected + ".json"))
     throw Error("Không tìm thấy chứng chỉ " + selected);
   const problems: string[] = [];

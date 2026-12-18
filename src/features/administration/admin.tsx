@@ -531,10 +531,14 @@ function Admin({
             >
               {(
                 [
-                  ["title", "Tên chứng chỉ", "Associate Cloud Engineer"],
-                  ["id", "Mã định danh duy nhất", "ace"],
-                  ["code", "Mã hiển thị", "ACE"],
-                  ["provider", "Nhà cung cấp", "Google Cloud"],
+                  [
+                    "title",
+                    "Tên chứng chỉ",
+                    "AWS Certified Solutions Architect – Associate",
+                  ],
+                  ["id", "Mã định danh duy nhất", "SAAC03"],
+                  ["code", "Mã hiển thị", "SAA-C03"],
+                  ["provider", "Nhà cung cấp", "Amazon"],
                   ["category", "Danh mục", "Cloud Computing"],
                 ] as const
               ).map(([key, label, placeholder]) => (

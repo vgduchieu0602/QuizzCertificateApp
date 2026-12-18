@@ -27,12 +27,12 @@ const settings: Settings = {
   count: 1,
   shuffle: false,
 };
-test("ACE imports without losing any question or option content", () => {
-  const original = read("data/certificates/ace.json"),
-    ace = readDocument(original);
-  assert.equal(ace.questions.length, 387);
-  assert.equal(ace.questions.flatMap((q) => q.options).length, 1558);
-  assert.deepEqual(documentOf(ace), original);
+test("SAAC03 imports without losing any question or option content", () => {
+  const original = read("data/certificates/SAAC03.json"),
+    saa = readDocument(original);
+  assert.equal(saa.questions.length, 387);
+  assert.equal(saa.questions.flatMap((q) => q.options).length, 1558);
+  assert.deepEqual(documentOf(saa), original);
 });
 test("The seven modes work with nonsequential IDs", () => {
   const ids = [3, 17, 12, 9],

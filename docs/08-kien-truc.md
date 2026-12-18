@@ -74,9 +74,9 @@ npm.cmd run typecheck
 ```
 
 - `npm.cmd run test:architecture` kiểm tra các import bằng TypeScript trong src, scripts và tests. Lint và build đều gọi bước này.
-- `npm.cmd test` chạy kiểm tra kiến trúc, unit và integration. Bộ kiểm thử hiện đối chiếu dữ liệu gốc ACE gồm 387 câu và 1.558 phương án. Nếu thay bộ dữ liệu chuẩn, cập nhật kỳ vọng kiểm thử có chủ đích. Bài kiểm thử tích hợp dùng kho dữ liệu thay thế.
+- `npm.cmd test` chạy kiểm tra kiến trúc, unit và integration. Bộ kiểm thử hiện đối chiếu dữ liệu gốc SAA-C03 gồm 387 câu và 1.558 phương án. Nếu thay bộ dữ liệu chuẩn, cập nhật kỳ vọng kiểm thử có chủ đích. Bài kiểm thử tích hợp dùng kho dữ liệu thay thế.
 - Để thử trên Supabase thật **cục bộ**, mở Start-MVP, sau khi Ready nhấn Ctrl+C để tắt Next dev và đồng bộ, giữ Docker hoạt động. Dùng đúng `.env.local` cục bộ. Chạy `npm.cmd run test:sync` kiểm tra tệp ↔ Storage, đảo thứ tự và xung đột.
-- Để kiểm tra trên Chrome, build bằng cấu hình cục bộ, chạy `npm.cmd run test:e2e`. Playwright tự mở máy chủ ở cổng 3133 nếu cần. Cần Chrome, dữ liệu ACE ban đầu và cổng 3133. Kịch bản tự tạo tài khoản, bộ đề thử, đổi tạm cỡ trang và dọn dữ liệu thử, trả cỡ trang về giá trị ban đầu khi kết thúc. Ảnh chụp lưu cục bộ trong .quizlab. Không chạy đồng bộ song song với thử nghiệm này.
+- Để kiểm tra trên Chrome, build bằng cấu hình cục bộ, chạy `npm.cmd run test:e2e`. Playwright tự mở máy chủ ở cổng 3133 nếu cần. Cần Chrome, dữ liệu SAA-C03 ban đầu và cổng 3133. Kịch bản tự tạo tài khoản, bộ đề thử, đổi tạm cỡ trang và dọn dữ liệu thử, trả cỡ trang về giá trị ban đầu khi kết thúc. Ảnh chụp lưu cục bộ trong .quizlab. Không chạy đồng bộ song song với thử nghiệm này.
 - Kết thúc bằng Ctrl+C rồi Stop-MVP. Hai bài kiểm thử có ghi vào Supabase chỉ chấp nhận URL cục bộ.
 
 Giao diện phân trang sau khi lọc, theo cỡ trang từ quiz_settings. Khi số lượng phiên học tăng nhiều, cần đo thời gian tải danh mục và kích thước phản hồi vì bản MVP hiện lấy lịch sử của người đang đăng nhập cùng danh sách khóa. Khi cần, tách API lịch sử theo trang và tải sổ tay theo chứng chỉ.

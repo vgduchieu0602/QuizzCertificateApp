@@ -17,7 +17,7 @@ NEXT_PUBLIC_GOOGLE_LOGIN=false
 ```
 
 5. Bấm **Deploy**. Khi trạng thái Ready, sao chép địa chỉ HTTPS chính thức. Trong Supabase → **Authentication → URL Configuration**, đặt **Site URL** bằng địa chỉ này và thêm địa chỉ gốc tương ứng vào **Redirect URLs**. Khi đổi tên miền, cập nhật cả hai chỗ. Nếu dùng Google, hoàn tất cấu hình nhà cung cấp rồi đổi biến Google thành true và Redeploy.
-6. Vào website bằng tài khoản admin. Chọn **Quản trị → Nhập JSON** và đưa lên bản ACE muốn sử dụng. [Xem từng bước](04-quan-tri.md). Vercel chạy ứng dụng, còn đề và tiến độ được lưu ở Supabase.
+6. Vào website bằng tài khoản admin. Chọn **Quản trị → Nhập JSON** và đưa lên bản SAA-C03 muốn sử dụng. [Xem từng bước](04-quan-tri.md). Vercel chạy ứng dụng, còn đề và tiến độ được lưu ở Supabase.
 
 ## Kiểm tra trước khi mời người dùng
 

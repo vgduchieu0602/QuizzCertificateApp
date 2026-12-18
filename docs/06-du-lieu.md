@@ -4,7 +4,7 @@
 
 ## Học viên đang xem bản nào?
 
-1. **Quản trị → chọn chứng chỉ** cho biết số phiên bản hiện tại. Mỗi lần lưu thành công, ứng dụng ghi tệp mới vào bucket riêng `certificates` trong Supabase Storage, chẳng hạn `ace/versions/v003-<mã riêng>.json`.
+1. **Quản trị → chọn chứng chỉ** cho biết số phiên bản hiện tại. Mỗi lần lưu thành công, ứng dụng ghi tệp mới vào bucket riêng `certificates` trong Supabase Storage, chẳng hạn `SAAC03/versions/v003-<mã riêng>.json`.
 2. PostgreSQL lưu tên, vai trò, nhà cung cấp, các mã câu và phiên bản đang dùng trong `certificates`. Bảng `certificate_versions` nối phiên bản với đường dẫn tệp. `audit_logs` ghi việc phát hành. Không sửa trực tiếp tệp trong bucket vì hệ thống kiểm tra mã băm nội dung.
 3. Khi học viên bắt đầu, hệ thống ghi lại số phiên bản của bộ đề trong `practice_sessions`. Phiên đang học và phiên xem lại tiếp tục đọc bản ban đầu. Để kiểm tra thay đổi, hãy **bắt đầu phiên mới**, không chọn Tiếp tục. Nếu sửa một câu trên máy trong lúc xem trang Quản trị, tải lại trang trước khi sửa tiếp.
 4. Supabase Auth giữ tài khoản. `memberships` giữ quyền, `question_progress` giữ kết quả gần nhất, `attempts` giữ lựa chọn từng lần, `notes`, `bookmarks`, `highlights` giữ sổ tay theo từng người và chứng chỉ. Xuất đề không xuất những dữ liệu này.
@@ -13,9 +13,9 @@
 
 Start-MVP chạy đồng bộ lúc khởi động và kiểm tra lại khoảng 2,5 giây một lần trong quá trình chạy. Dashboard tự tải lại danh mục khoảng 8 giây một lần khi đang mở. Không có đồng bộ nền này trong bản chạy bằng npm start.
 
-- Sửa [ace.json](../data/certificates/ace.json) hoặc chép một tệp đúng định dạng vào `data/certificates`. Sau khi lưu, kiểm tra cửa sổ lệnh có dòng tên tệp → Storage. Khi thêm bộ mới, bắt đầu với `isPublished: false` nếu chưa sẵn sàng cho học viên.
+- Sửa [SAAC03.json](../data/certificates/SAAC03.json) hoặc chép một tệp đúng định dạng vào `data/certificates`. Sau khi lưu, kiểm tra cửa sổ lệnh có dòng tên tệp → Storage. Khi thêm bộ mới, bắt đầu với `isPublished: false` nếu chưa sẵn sàng cho học viên.
 - Nếu tạo hay sửa ở Quản trị, đợi dòng Storage → tên tệp rồi mở lại tệp. Nếu trình soạn thảo hỏi có tải lại bản vừa thay đổi, lưu riêng phần đang viết trước.
-- Xóa file trên máy không xóa khóa trên máy chủ. Đồng bộ sẽ tải lại.
+- Xóa file trên máy không xóa khóa trên máy chủ. Đồng bộ sẽ tải lại các khóa còn thiếu. Với bộ ACE cũ, đồng bộ giữ bản lưu trên máy chủ và bỏ qua việc tải lại `ace.json` khi đã có `SAAC03.json`.
 - Khi một file JSON sai hoặc có xung đột, Start-MVP báo đường dẫn và lý do, bỏ qua file đó và tiếp tục đồng bộ các file khác. Phiên bản đã lưu trong Supabase vẫn dùng được. Sửa file rồi lưu để đồng bộ tự thử lại. `npm.cmd run data:validate -- CLFC02` kiểm tra riêng định dạng và tên file. Giữ `.quizlab/sync-…` vì tệp này ghi dấu lần đồng bộ gần nhất cho từng môi trường.
 
 ## Hai nơi cùng sửa
@@ -23,17 +23,17 @@ Start-MVP chạy đồng bộ lúc khởi động và kiểm tra lại khoảng 
 Khi có báo xung đột, bấm Ctrl+C dừng Next.js và đồng bộ, **giữ Docker chạy**. Sao chép file đang sửa ra thư mục khác. Muốn lấy bản trên máy chủ về, chạy lệnh dưới ở PowerShell trong thư mục dự án. Lệnh này ghi đè bản trên máy, nên cần sao lưu trước.
 
 ```powershell
-npm.cmd run data:pull -- ace --confirm
+npm.cmd run data:pull -- SAAC03 --confirm
 ```
 
-So sánh bản vừa tải với bản sao. Gộp các thay đổi muốn giữ vào ace.json, kiểm tra rồi mở Start-MVP lại. Nếu đã đối chiếu và muốn thay toàn bộ phiên bản máy chủ bằng file hiện tại, dùng hai lệnh sau thay cho việc tải về.
+So sánh bản vừa tải với bản sao. Gộp các thay đổi muốn giữ vào SAAC03.json, kiểm tra rồi mở Start-MVP lại. Nếu đã đối chiếu và muốn thay toàn bộ phiên bản máy chủ bằng file hiện tại, dùng hai lệnh sau thay cho việc tải về.
 
 ```powershell
 npm.cmd run data:validate
-npm.cmd run data:push -- ace --confirm
+npm.cmd run data:push -- SAAC03 --confirm
 ```
 
-Có thể thay ace bằng mã chứng chỉ khác. `npm.cmd run data:sync` chạy một lượt đồng bộ cục bộ. Nếu file hỏng cú pháp, chuyển file hỏng ra chỗ khác trước khi pull.
+Có thể thay SAAC03 bằng mã chứng chỉ khác. `npm.cmd run data:sync` chạy một lượt đồng bộ cục bộ. Nếu file hỏng cú pháp, chuyển file hỏng ra chỗ khác trước khi pull.
 
 ## Khi dùng Cloud
 
@@ -43,8 +43,8 @@ Với người bảo trì dùng dòng lệnh, dùng thư mục riêng và cấu 
 
 | Mục đích | Lệnh |
 |---|---|
-| Lấy bản Cloud về, có thể ghi đè file cục bộ | `npm.cmd run data:pull -- ace --cloud --confirm` |
-| Tạo bản mới trên Cloud từ file cục bộ | `npm.cmd run data:push -- ace --cloud --confirm` |
+| Lấy bản Cloud về, có thể ghi đè file cục bộ | `npm.cmd run data:pull -- SAAC03 --cloud --confirm` |
+| Tạo bản mới trên Cloud từ file cục bộ | `npm.cmd run data:push -- SAAC03 --cloud --confirm` |
 
 ## Sao lưu, nâng cấp, xử lý sự cố
 
